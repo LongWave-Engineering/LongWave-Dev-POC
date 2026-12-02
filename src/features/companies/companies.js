@@ -129,7 +129,7 @@
     card.setAttribute("aria-label", p.name + ", " + t("comp_view_co_a11y"));
     card.innerHTML=
       '<span class="co-badge '+ badgeCls +'"><span class="co-dot" aria-hidden="true"></span>'+ esc(badgeTxt) +'</span>'+
-      '<div class="co-head">'+ avatarHTML({logo:(typeof PARTNER_LOGOS!=="undefined"?PARTNER_LOGOS[p.name]:null), color:p.color, mono:p.mono}) +
+      '<div class="co-head">'+ avatarHTML({name:p.name, color:p.color, mono:p.mono}) +
         '<div class="co-id"><div class="co-name">'+ esc(p.name) +'</div>'+
         (industry?'<div class="co-sector">'+ esc(industry) +'</div>':'')+'</div>'+
       '</div>'+

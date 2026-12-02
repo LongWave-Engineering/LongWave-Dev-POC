@@ -122,7 +122,7 @@
     var isDirect = !represented && jobs.length>0 && jobs.every(function(j){ return j.direct; });
     var industry=(p.industry && (p.industry[lang]||p.industry.en))||"";
     var blurb=(p.blurb && (p.blurb[lang]||p.blurb.en))||"";
-    var logo=avatarHTML({ logo:(typeof PARTNER_LOGOS!=="undefined"?PARTNER_LOGOS[p.name]:null), color:p.color, mono:p.mono }, "cd-logo-img");
+    var logo=avatarHTML({ name:p.name, color:p.color, mono:p.mono }, "cd-logo-img");
 
     /* facts */
     var loc=cdLocation(p,jobs), lang_=cdWorkingLang(jobs), jpr=cdJpRange(jobs), sal=cdSalaryRange(jobs), visa=cdVisa(jobs);
