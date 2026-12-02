@@ -30,7 +30,7 @@
   #page-jobs .jobs-filterbar{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px clamp(16px,2.4vw,28px);background:var(--surface);border-bottom:1px solid var(--line);}
   #page-jobs .fb-search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line-strong);border-radius:0;padding:0 12px;flex:1 1 220px;min-width:180px;max-width:360px;transition:border-color .14s ease;}
   #page-jobs .fb-search:focus-within{border-color:var(--sky-deep);}
-  #page-jobs .fb-search input{border:0;outline:0;background:transparent;padding:10px 0;font-size:.96rem;width:100%;color:var(--ink);}
+  #page-jobs .fb-search input{border:0;outline:0;background:transparent;padding:10px 0;font-size:1rem;width:100%;color:var(--ink);}
   #page-jobs .fb-search svg{width:16px;height:16px;color:var(--slate);flex:none;}
   #page-jobs .fb-facet{flex:0 1 auto;min-width:150px;}
 
@@ -112,7 +112,7 @@
   #page-jobs .jc-co{font-size:.86rem;color:var(--slate);overflow-wrap:break-word;}
   #page-jobs .jc-dot{color:var(--line-strong);margin:0 3px;}
   #page-jobs .jc-main .tags{margin-top:3px;}
-  #page-jobs .jc-salary{font-family:var(--font-display);font-size:.96rem;color:var(--ink);font-weight:800;letter-spacing:-.01em;}
+  #page-jobs .jc-salary{font-family:var(--font-display);font-size:.96rem;color:var(--ink);font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
   #page-jobs .jc-link{display:none;}
   #page-jobs .job-card .badge-hot{position:absolute;top:0;left:4px;border-radius:0;z-index:2;}
 

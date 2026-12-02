@@ -11,6 +11,9 @@
   .btn--ghost:hover{border-color:var(--sky);color:var(--sky-deep);transform:translateY(-2px);}
   .btn--light{background:#fff;color:var(--ink);}
   .btn--light:hover{transform:translateY(-2px);}
+  /* navy fill (was referenced on 4 CTAs with no rule, so they fell back to the native grey button) */
+  .btn--ink{background:var(--ink);color:#fff;}
+  .btn--ink:hover{background:#0d3a72;transform:translateY(-2px);}
   .btn--xl{font-size:1.18rem;padding:18px 38px;border-radius:16px;}
   .btn--block{width:100%;}
   /* focus ring only — do NOT set border-radius here (it would override each element's own

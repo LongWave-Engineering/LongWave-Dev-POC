@@ -27,7 +27,7 @@
   #page-company .cd-badge--direct::before{background:var(--slate);}
 
   /* ---- tab nav ---- */
-  #page-company .cd-tabs{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;border-bottom:1px solid var(--line);padding-top:4px;position:sticky;top:64px;background:var(--surface);z-index:5;}
+  #page-company .cd-tabs{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;border-bottom:1px solid var(--line);padding-top:4px;position:sticky;top:77px;background:var(--surface);z-index:5;}
   #page-company .cd-tab{appearance:none;border:0;background:none;font:inherit;font-size:.92rem;font-weight:600;color:var(--slate);padding:12px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none;}
   #page-company .cd-tab:hover{color:var(--ink);}
   #page-company .cd-tab--back{color:var(--accent-deep);margin-right:8px;}
