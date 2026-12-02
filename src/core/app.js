@@ -16,6 +16,7 @@
        just clobbered — repaint them in the new language */
     if(typeof repaintOpenModal==="function") repaintOpenModal();
     sizeHeadWaves();   /* text may have changed length (EN⇄JA) → re-fit the heading waves */
+    setRouteMeta(currentRoute);   /* keep <title>/meta in the active language */
   }
   /* Language toggle: FADE-THROUGH. Crossfading old+new copy double-images the text (you see
      the old jobs/companies ghosting through the new ones — janky). Instead: fade the changing
@@ -79,8 +80,39 @@
      instant behaviour — all in one synchronous tick, before the browser paints — THEN
      reveal the chosen page, which fades in via .page.active. You never see a scroll-up;
      the only motion is the new page fading into its top. */
+  /* Per-route <title> + meta description, per language, for SEO + shareability (the SPA
+     served one static English title before, and document.title never updated). Set on each
+     route change and on every language toggle. Counts are the current roster size. */
+  var ROUTE_META={
+    home:{en:{t:"Tech Jobs in Japan for Bilingual Engineers | Tokyo Samurai Dev",d:"635 engineering roles at 126 companies hiring in Japan. Bilingual and English-friendly, visa-sponsor employers, matched by a licensed Tokyo recruiter."},
+          ja:{t:"日本で働くバイリンガルエンジニアの求人 | Tokyo Samurai Dev",d:"日本で働くバイリンガル・外国籍エンジニアのための求人サイト。126社・635求人を掲載。英語を活かせる・日本語不問の求人を、東京の有資格エージェントがご紹介。"}},
+    jobs:{en:{t:"Software Engineer Jobs in Japan, Bilingual & English-OK | Tokyo Samurai Dev",d:"Search live engineering jobs in Japan: QA, backend, frontend, SRE and EM. Filter by no-Japanese-required, visa sponsorship, and remote. Updated daily."},
+          ja:{t:"エンジニア求人一覧｜日本語不問・英語OK | Tokyo Samurai Dev",d:"日本のITエンジニア求人を職種・言語条件・勤務地で検索。QA・バックエンド・SRE・フロントエンド。日本語不問、英語を使う求人、リモート可の求人も毎日更新。"}},
+    companies:{en:{t:"Tech Companies Hiring Engineers in Japan | Tokyo Samurai Dev",d:"Companies hiring software engineers in Japan. See who sponsors visas, hires in English, and needs no Japanese, with open roles per company."},
+          ja:{t:"エンジニア採用企業一覧｜外資系・ビザ支援 | Tokyo Samurai Dev",d:"日本でエンジニアを募集する企業を掲載。ビザサポートあり・英語で働ける・日本語不問の企業を条件で検索。各社の募集中ポジションを確認できます。"}},
+    join:{en:{t:"Work With a Bilingual Tech Recruiter in Japan | Tokyo Samurai Dev",d:"Tell us what you want and a licensed Tokyo recruiter matches you to roles across our partner companies. Free for engineers, in English or Japanese."},
+          ja:{t:"エンジニアの転職相談・スカウト｜英語/日本語対応 | Tokyo Samurai Dev",d:"東京の有資格エージェントが、あなたに合う求人をご提案。英語でも日本語でも相談無料、非公開求人・スカウトにも対応。"}},
+    team:{en:{t:"Our team | Tokyo Samurai Dev",d:"Meet the bilingual recruiter behind Tokyo Samurai Dev, backed by a licensed Tokyo recruiting agency."},
+          ja:{t:"運営チーム | Tokyo Samurai Dev",d:"Tokyo Samurai Dev を運営する、許可を受けた東京の人材紹介会社とバイリンガル担当者をご紹介します。"}},
+    tools:{en:{t:"Tools for engineers in Japan: visa, salary, rirekisho | Tokyo Samurai Dev",d:"Free tools for engineers moving to or working in Japan: a visa guide, a take-home salary estimator, and a Japanese resume (rirekisho) builder."},
+          ja:{t:"日本で働くエンジニアのためのツール | Tokyo Samurai Dev",d:"日本で働くエンジニアのための無料ツール。ビザガイド、手取り給与シミュレーター、履歴書作成ツール。"}},
+    articles:{en:{t:"Field notes for engineers in Japan | Tokyo Samurai Dev",d:"Guides and field notes on building an engineering career in Japan: visas, salary, Japanese resumes and more."},
+          ja:{t:"日本で働くエンジニアのためのガイド | Tokyo Samurai Dev",d:"日本でエンジニアとしてキャリアを築くためのガイド。ビザ、給与、日本語の履歴書など。"}},
+    post:{en:{t:"Hire bilingual engineers in Japan | Tokyo Samurai Dev",d:"Post a role and a bilingual recruiter brings you candidates pre-screened on stack and Japanese level. You only meet people who fit."},
+          ja:{t:"バイリンガルエンジニアの採用 | Tokyo Samurai Dev",d:"求人を掲載いただくと、バイリンガルの担当者が技術スタックと日本語レベルで見極めた候補者をご紹介します。"}},
+    cv:{en:{t:"Japanese resume (rirekisho) builder | Tokyo Samurai Dev",d:"Build a Japanese-format resume (rirekisho) for free, in English or Japanese, ready to download as a PDF."},
+          ja:{t:"履歴書・職務経歴書 作成ツール | Tokyo Samurai Dev",d:"日本語形式の履歴書を無料で作成。英語でも日本語でも入力でき、PDFでダウンロードできます。"}},
+    _default:{en:{t:"Tokyo Samurai Dev: Bilingual tech jobs in Japan",d:"Bilingual and English-friendly engineering jobs in Japan, with salary on every listing and a dedicated recruiter."},
+          ja:{t:"Tokyo Samurai Dev｜日本のバイリンガル・テック求人",d:"日本のバイリンガル・英語OKのエンジニア求人。全求人に給与を明記し、専任の担当者が伴走します。"}}
+  };
+  var currentRoute="home";
+  function setRouteMeta(route){
+    var m=ROUTE_META[route]||ROUTE_META._default, lm=(m[lang]||m.en);
+    if(lm){ document.title=lm.t; var md=document.querySelector('meta[name="description"]'); if(md&&lm.d) md.setAttribute("content", lm.d); }
+  }
   function showRoute(route){
     var next=$("#page-"+route); if(!next) return;
+    currentRoute=route; setRouteMeta(route);
     /* the company profile is hash-slug driven (#/company/<slug>) — paint it from the slug
        before it fades in, so the content is there on first reveal, not a frame late */
     if(route==="company" && typeof renderCompanyDetail==="function") renderCompanyDetail();

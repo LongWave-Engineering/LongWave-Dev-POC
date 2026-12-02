@@ -4,7 +4,11 @@
   /* ---------------- i18n ---------------- */
   /* Restore the visitor's last language choice (persisted by setLang) so JA-preferring
      users aren't reset to EN on every visit. Guarded for file:// / no-storage contexts. */
-  var lang=(function(){ try{ var s=localStorage.getItem("lw_lang"); return (s==="en"||s==="ja")?s:"en"; }catch(e){ return "en"; } })();
+  var lang=(function(){
+    try{ var s=localStorage.getItem("lw_lang"); if(s==="en"||s==="ja") return s; }catch(e){}
+    /* first visit, no stored choice: seed from the browser so a Japanese visitor lands in JA */
+    try{ return /^ja\b/i.test(navigator.language||navigator.userLanguage||"") ? "ja" : "en"; }catch(e){ return "en"; }
+  })();
   function t(k){ return (I18N[lang] && I18N[lang][k]!=null) ? I18N[lang][k] : (I18N.en[k]||k); }
   var $ = function(s,c){ return (c||document).querySelector(s); };
   function el(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
