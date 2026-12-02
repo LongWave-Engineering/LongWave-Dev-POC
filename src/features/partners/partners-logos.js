@@ -9,6 +9,45 @@
    deliberately absent — those companies render as brand-coloured wordmark chips instead. */
   var PARTNERS = [
     {
+      "name": "ExaWizards",
+      "color": "#ED6C00",
+      "mono": "EX",
+      "industry": {
+        "en": "AI · Enterprise",
+        "ja": "AI・エンタープライズ"
+      },
+      "blurb": {
+        "en": "ExaWizards is a Tokyo-listed AI company that builds machine-learning products for industries including healthcare, elderly care, HR and finance, applying AI to social and labour challenges.",
+        "ja": "エクサウィザーズは、医療・介護・人事・金融などの分野向けにAI・機械学習プロダクトを開発する東証上場のAI企業です。社会課題や人手不足の解決にAIを活用することを目指しています。"
+      }
+    },
+    {
+      "name": "VisasQ",
+      "color": "#2F7DD1",
+      "mono": "VQ",
+      "industry": {
+        "en": "Expert network · SaaS",
+        "ja": "エキスパートネットワーク・SaaS"
+      },
+      "blurb": {
+        "en": "VisasQ is a Tokyo-listed knowledge platform that connects companies with a large network of industry experts for spot consultations and research interviews.",
+        "ja": "ビザスクは、企業と各業界の専門家をつなぎ、スポットコンサルティングやインタビュー調査を提供する東証上場のナレッジプラットフォームです。"
+      }
+    },
+    {
+      "name": "WeWork",
+      "color": "#1A1A1A",
+      "mono": "WW",
+      "industry": {
+        "en": "Coworking · Workspace",
+        "ja": "コワーキング・ワークスペース"
+      },
+      "blurb": {
+        "en": "WeWork provides flexible, fully serviced coworking and private office space across major cities in Japan, used by startups, enterprises and remote teams.",
+        "ja": "WeWorkは、日本の主要都市で、柔軟に利用できるフルサービスのコワーキングスペースや個室オフィスを提供しています。スタートアップから大企業、リモートチームまで幅広く利用されています。"
+      }
+    },
+    {
       "name": "TechTouch",
       "color": "#0ea5a4",
       "mono": "TT",

@@ -451,7 +451,6 @@
   .tag--jp-high{background:var(--warn-bg);color:var(--warn-fg);}
   .tag--meta{background:#eef1f4;color:var(--ink-soft);}
   .tag--tech{background:transparent;border:1.5px solid var(--line-strong);color:var(--slate);}
-  .badge-hot{background:var(--hot-bg);color:var(--hot-fg);font-weight:700;font-size:.86rem;padding:4px 11px;border-radius:999px;}
 
   /* ====================================================================== */
   /* ============================ JOBS BOARD ============================== */
@@ -553,10 +552,11 @@
   #page-jobs .jc-main .tags{margin-top:3px;}
   #page-jobs .jc-salary{font-family:var(--font-display);font-size:.96rem;color:var(--ink);font-weight:800;letter-spacing:-.01em;}
   #page-jobs .jc-link{display:none;}
-  #page-jobs .job-card .badge-hot{position:absolute;top:0;left:4px;border-radius:0;z-index:2;}
 
   /* flat, editorial tags for the board (modal keeps the global rounded pills) */
   #page-jobs .tag{font-size:.7rem;font-weight:600;letter-spacing:.01em;padding:4px 8px;border-radius:0;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);}
+  /* HOT flag: an inline tag at the start of the tag row (was an absolute ribbon that overlaid the logo) */
+  #page-jobs .tag--hot{background:var(--hot-bg);border-color:transparent;color:var(--hot-fg);font-weight:700;}
   #page-jobs .tag--jp-none{background:var(--pos-bg);border-color:transparent;color:var(--pos-fg);font-weight:700;}
   #page-jobs .tag--jp-mid{background:var(--surface);border-color:var(--line-strong);color:var(--sky-deep);}
   #page-jobs .tag--jp-high{background:var(--surface);border-color:var(--line-strong);color:var(--warn-fg);}
@@ -4124,12 +4124,11 @@
      The title is never clamped, so the whole role name is always visible. */
   function cardHTML(job){
     var c=COMPANIES[job.co];
-    var tags = (job.direct ? '<span class="tag tag--direct">'+ esc(t("jd_direct_badge")) +'</span>' : '') + jpTag(job.jp) + '<span class="tag tag--meta">'+ esc(remoteLabel(job.remote)) +'</span>';
+    var tags = (job.hot ? '<span class="tag tag--hot">🔥 '+ esc(t("hot")) +'</span>' : '') + (job.direct ? '<span class="tag tag--direct">'+ esc(t("jd_direct_badge")) +'</span>' : '') + jpTag(job.jp) + '<span class="tag tag--meta">'+ esc(remoteLabel(job.remote)) +'</span>';
     if(job.abroad) tags += '<span class="tag tag--meta">'+ esc(t("lbl_abroad")) +'</span>';
     if(job.visa) tags += '<span class="tag tag--meta">'+ esc(t("lbl_visa")) +'</span>';
     (job.stack||[]).slice(0,3).forEach(function(s){ tags += '<span class="tag tag--tech">'+ esc(s) +'</span>'; });
-    return (job.hot ? '<span class="badge-hot">🔥 '+ esc(t("hot")) +'</span>' : '')+
-      '<span class="jc-logo">'+ avatarHTML(c) +'</span>'+
+    return '<span class="jc-logo">'+ avatarHTML(c) +'</span>'+
       '<span class="jc-main">'+
         '<span class="jc-role">'+ softBreak(esc(roleL(job))) +'</span>'+
         (roleDetailL(job) ? '<span class="jc-role-detail">'+ esc(roleDetailL(job)) +'</span>' : '')+
@@ -4190,8 +4189,8 @@
     open.setAttribute("aria-label", t("aria_open_role").replace("{role}", roleL(job)).replace("{co}", COMPANIES[job.co].name));
     /* NO modal on the jobs page: selecting a row renders its full JD inline in #selected-detail */
     open.addEventListener("click", function(){ selectJob(job, {user:true}); });
-    /* content first (fills the row), then the save/select cluster at the right edge — matches
-       the CSS design intent and keeps the HOT badge (top-left, over the logo) clear of it */
+    /* content first (fills the row), then the save/select cluster at the right edge, matching
+       the CSS design intent. The HOT flag is now an inline tag, so it no longer overlays the logo. */
     card.appendChild(open); card.appendChild(corner);
     jobGrid.appendChild(card);
   }
@@ -4689,6 +4688,45 @@
    the single-file site works offline with no external requests. Low-quality marks are
    deliberately absent — those companies render as brand-coloured wordmark chips instead. */
   var PARTNERS = [
+    {
+      "name": "ExaWizards",
+      "color": "#ED6C00",
+      "mono": "EX",
+      "industry": {
+        "en": "AI · Enterprise",
+        "ja": "AI・エンタープライズ"
+      },
+      "blurb": {
+        "en": "ExaWizards is a Tokyo-listed AI company that builds machine-learning products for industries including healthcare, elderly care, HR and finance, applying AI to social and labour challenges.",
+        "ja": "エクサウィザーズは、医療・介護・人事・金融などの分野向けにAI・機械学習プロダクトを開発する東証上場のAI企業です。社会課題や人手不足の解決にAIを活用することを目指しています。"
+      }
+    },
+    {
+      "name": "VisasQ",
+      "color": "#2F7DD1",
+      "mono": "VQ",
+      "industry": {
+        "en": "Expert network · SaaS",
+        "ja": "エキスパートネットワーク・SaaS"
+      },
+      "blurb": {
+        "en": "VisasQ is a Tokyo-listed knowledge platform that connects companies with a large network of industry experts for spot consultations and research interviews.",
+        "ja": "ビザスクは、企業と各業界の専門家をつなぎ、スポットコンサルティングやインタビュー調査を提供する東証上場のナレッジプラットフォームです。"
+      }
+    },
+    {
+      "name": "WeWork",
+      "color": "#1A1A1A",
+      "mono": "WW",
+      "industry": {
+        "en": "Coworking · Workspace",
+        "ja": "コワーキング・ワークスペース"
+      },
+      "blurb": {
+        "en": "WeWork provides flexible, fully serviced coworking and private office space across major cities in Japan, used by startups, enterprises and remote teams.",
+        "ja": "WeWorkは、日本の主要都市で、柔軟に利用できるフルサービスのコワーキングスペースや個室オフィスを提供しています。スタートアップから大企業、リモートチームまで幅広く利用されています。"
+      }
+    },
     {
       "name": "TechTouch",
       "color": "#0ea5a4",

@@ -12,7 +12,6 @@
   .tag--jp-high{background:var(--warn-bg);color:var(--warn-fg);}
   .tag--meta{background:#eef1f4;color:var(--ink-soft);}
   .tag--tech{background:transparent;border:1.5px solid var(--line-strong);color:var(--slate);}
-  .badge-hot{background:var(--hot-bg);color:var(--hot-fg);font-weight:700;font-size:.86rem;padding:4px 11px;border-radius:999px;}
 
   /* ====================================================================== */
   /* ============================ JOBS BOARD ============================== */
@@ -114,10 +113,11 @@
   #page-jobs .jc-main .tags{margin-top:3px;}
   #page-jobs .jc-salary{font-family:var(--font-display);font-size:.96rem;color:var(--ink);font-weight:800;letter-spacing:-.01em;}
   #page-jobs .jc-link{display:none;}
-  #page-jobs .job-card .badge-hot{position:absolute;top:0;left:4px;border-radius:0;z-index:2;}
 
   /* flat, editorial tags for the board (modal keeps the global rounded pills) */
   #page-jobs .tag{font-size:.7rem;font-weight:600;letter-spacing:.01em;padding:4px 8px;border-radius:0;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);}
+  /* HOT flag: an inline tag at the start of the tag row (was an absolute ribbon that overlaid the logo) */
+  #page-jobs .tag--hot{background:var(--hot-bg);border-color:transparent;color:var(--hot-fg);font-weight:700;}
   #page-jobs .tag--jp-none{background:var(--pos-bg);border-color:transparent;color:var(--pos-fg);font-weight:700;}
   #page-jobs .tag--jp-mid{background:var(--surface);border-color:var(--line-strong);color:var(--sky-deep);}
   #page-jobs .tag--jp-high{background:var(--surface);border-color:var(--line-strong);color:var(--warn-fg);}
