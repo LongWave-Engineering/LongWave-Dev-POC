@@ -48,6 +48,12 @@
     /* the hero h1 min (40px) is oversized on a phone — esp. dense Japanese; settle it down */
     .hero h1{font-size:clamp(2.05rem,8.8vw,2.6rem);letter-spacing:-.01em;}
   }
+  /* Narrow phones (iPhone-class, <=430px): even the shrunk wordmark + ENG/JPN + menu
+     overran 375px and forced a sideways scroll. Drop the wordmark here (the logo stays,
+     and .brand keeps its aria-label so the name is still announced). */
+  @media (max-width:430px){
+    .brand .brand-word{display:none;}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important;scroll-behavior:auto;}
     /* neutralise every entrance state so nothing is left invisible/offset/blurred */

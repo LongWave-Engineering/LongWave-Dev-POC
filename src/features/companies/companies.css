@@ -85,7 +85,7 @@
      represent this company, slate = direct listing. Pseudo-element so card hover's
      box-shadow doesn't clobber it. */
   #page-companies .co-card{text-decoration:none;}
-  #page-companies .co-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,#e8b53a);}
+  #page-companies .co-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
   #page-companies .co-card--direct::before{background:var(--slate);}
 
   /* identity row: square logo chip + name + one-line industry */
