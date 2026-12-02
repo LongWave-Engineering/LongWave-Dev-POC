@@ -27,7 +27,7 @@
   #page-companies .co-search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line-strong);border-radius:0;padding:0 12px;flex:1 1 260px;min-width:200px;max-width:420px;transition:border-color .14s ease;}
   #page-companies .co-search:focus-within{border-color:var(--sky-deep);}
   #page-companies .co-search svg{width:16px;height:16px;color:var(--slate);flex:none;}
-  #page-companies .co-search input{border:0;outline:0;background:transparent;padding:11px 0;font-size:.96rem;width:100%;color:var(--ink);font-family:inherit;}
+  #page-companies .co-search input{border:0;outline:0;background:transparent;padding:11px 0;font-size:1rem;width:100%;color:var(--ink);font-family:inherit;}
 
   #page-companies .co-facet{flex:0 1 auto;min-width:170px;}
   #page-companies .co-select{
@@ -43,7 +43,7 @@
   #page-companies .co-clear{background:transparent;border:0;color:var(--navy);font-weight:700;font-size:.88rem;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;}
   #page-companies .co-clear:hover{color:var(--sky-deep);}
 
-  #page-companies .co-count{font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:var(--slate);font-weight:700;margin-left:auto;white-space:nowrap;}
+  #page-companies .co-count{font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:var(--slate);font-weight:700;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;}
 
   /* ---------- grid ----------
      The 3 → 2 → 1 column count is owned by core/responsive.css via the bare .co-grid class,

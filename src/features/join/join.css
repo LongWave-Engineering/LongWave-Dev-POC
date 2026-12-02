@@ -12,7 +12,7 @@
   /* ---- wizard form ---- */
   #page-join .join-panel{background:var(--surface);border:1px solid var(--line);border-radius:0;padding:30px clamp(22px,3vw,36px);}
   #page-join .join-field{display:flex;flex-direction:column;gap:7px;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);margin-bottom:16px;}
-  #page-join .join-field input,#page-join .join-field select{width:100%;border:1px solid var(--line);background:var(--paper);padding:12px;font:inherit;font-size:1rem;color:var(--ink);text-transform:none;letter-spacing:normal;font-weight:500;border-radius:0;}
+  #page-join .join-field input,#page-join .join-field select{width:100%;border:1px solid var(--border-control);background:var(--paper);padding:12px;font:inherit;font-size:1rem;color:var(--ink);text-transform:none;letter-spacing:normal;font-weight:500;border-radius:0;}
   #page-join .join-field input:focus,#page-join .join-field select:focus{outline:0;border-color:var(--sky-deep);}
   #page-join .join-field input[type=file]{padding:9px;background:var(--surface);cursor:pointer;}
 

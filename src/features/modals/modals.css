@@ -63,7 +63,7 @@
   .modal p.su-intro{color:var(--slate);margin-bottom:22px;font-size:1.06rem;}
   .field{margin-bottom:18px;}
   .field label{display:block;font-weight:600;margin-bottom:8px;font-size:1.02rem;}
-  .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:0;padding:13px 15px;font-size:1.04rem;font-family:inherit;color:var(--ink);background:var(--surface);}
+  .field input,.field select,.field textarea{width:100%;border:1px solid var(--border-control);border-radius:0;padding:13px 15px;font-size:1.04rem;font-family:inherit;color:var(--ink);background:var(--surface);}
   .field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:var(--sky-deep);}
   .field textarea{resize:vertical;min-height:96px;line-height:1.5;}
   .form-success{color:var(--pos-fg);font-weight:700;font-size:1.06rem;margin-top:8px;}

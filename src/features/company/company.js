@@ -209,6 +209,6 @@
       var open=e.target.closest("[data-cd-open]");
       if(open && typeof openJob==="function"){ openJob(parseInt(open.getAttribute("data-cd-open"),10)); return; }
       var scroll=e.target.closest("[data-cd-scroll]");
-      if(scroll){ var tgt=document.getElementById(scroll.getAttribute("data-cd-scroll")); if(tgt) tgt.scrollIntoView({behavior:"smooth",block:"start"}); }
+      if(scroll){ var tgt=document.getElementById(scroll.getAttribute("data-cd-scroll")); if(tgt) tgt.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }
     });
   })();

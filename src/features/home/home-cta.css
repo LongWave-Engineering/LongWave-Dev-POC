@@ -1,5 +1,5 @@
 /* features/home/home-cta.css — redesign v3: "Send your résumé. Get matched." band */
-  #page-home .h-resume{display:grid;grid-template-columns:1.05fr .95fr;gap:0;background:var(--navy);color:#fff;overflow:hidden;margin-block:36px;}
+  #page-home .h-resume{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0;background:var(--navy);color:#fff;overflow:hidden;margin-block:36px;}
   #page-home .h-rc-copy{padding:40px 44px;position:relative;}
   #page-home .h-rc-copy::before{content:"";position:absolute;inset:0;background:radial-gradient(640px 240px at 12% -20%,rgba(242,183,5,.22),transparent 60%),radial-gradient(560px 220px at 96% 120%,rgba(143,205,235,.20),transparent 60%);pointer-events:none;}
   #page-home .h-rc-copy>*{position:relative;}
