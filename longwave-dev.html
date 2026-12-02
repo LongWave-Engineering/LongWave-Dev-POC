@@ -745,7 +745,7 @@
      represent this company, slate = direct listing. Pseudo-element so card hover's
      box-shadow doesn't clobber it. */
   #page-companies .co-card{text-decoration:none;}
-  #page-companies .co-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,#e8b53a);}
+  #page-companies .co-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
   #page-companies .co-card--direct::before{background:var(--slate);}
 
   /* identity row: square logo chip + name + one-line industry */
@@ -1427,7 +1427,7 @@
   #page-team .team-lead{color:var(--slate);font-size:1.12rem;line-height:1.6;margin:18px 0 0;max-width:40em;text-wrap:pretty;}
 
   /* ---- featured member (single card for now) ---- */
-  #page-team .member--feature{display:flex;gap:28px;align-items:center;padding:32px clamp(24px,3vw,40px);background:var(--surface);border:1px solid var(--line-strong);border-radius:0;box-shadow:inset 4px 0 0 var(--accent);max-width:52rem;}
+  #page-team .member--feature{display:flex;gap:28px;align-items:center;padding:32px clamp(24px,3vw,40px);background:var(--surface);border:1px solid var(--line-strong);border-radius:0;box-shadow:inset 3px 0 0 var(--gold);max-width:52rem;}
   #page-team .member-face{flex:none;width:132px;height:132px;border-radius:50%;background:var(--neo-avatar) center/cover no-repeat;border:1px solid var(--line);}
   #page-team .member-body{min-width:0;}
   #page-team .member-body h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;font-size:1.6rem;line-height:1.12;color:var(--ink);margin:0 0 5px;}
@@ -1481,14 +1481,14 @@
   #page-join .join-levels b{font-weight:700;font-size:.96rem;color:var(--ink);}
   #page-join .join-levels small{font-size:.82rem;color:var(--slate);line-height:1.45;}
 
-  #page-join .join-error{color:var(--neg-fg,#b42318);font-size:.9rem;font-weight:600;margin:0 0 14px;}
+  #page-join .join-error{color:var(--danger-fg);font-size:.9rem;font-weight:600;margin:0 0 14px;}
   #page-join .join-error[hidden]{display:none;}
   #page-join .join-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px;}
   /* .btn's display beats the UA [hidden]{display:none}, so Back/Continue/Submit would all show
      at once — force any hidden button on the page (wizard + alerts) to actually hide. */
   #page-join .btn[hidden]{display:none;}
   #page-join .join-actions .btn--ghost{margin-right:auto;}
-  #page-join .join-success{margin-top:18px;padding:16px 18px;background:var(--pos-bg,#eafff3);border:1px solid var(--pos-fg,#1a7f4b);color:var(--pos-fg,#1a7f4b);font-weight:600;line-height:1.5;border-radius:0;}
+  #page-join .join-success{margin-top:18px;padding:16px 18px;background:var(--pos-bg);border:1px solid var(--pos-fg);color:var(--pos-fg);font-weight:600;line-height:1.5;border-radius:0;}
   #page-join .join-success[hidden]{display:none;}
   #page-join .join-legal{font-size:.78rem;color:var(--slate);line-height:1.5;margin:16px 0 0;}
 
@@ -1517,7 +1517,7 @@
 
   /* ---- hero: banner + overlapping logo + name ---- */
   #page-company .cd-hero{position:relative;}
-  #page-company .cd-banner{height:200px;background:linear-gradient(120deg,var(--navy) 0%,#1b2f52 40%,var(--sky-deep,#3f6ea5) 100%);}
+  #page-company .cd-banner{height:148px;background:linear-gradient(120deg,var(--navy) 0%,#1b2f52 40%,var(--sky-deep,#3f6ea5) 100%);}
   #page-company .cd-hero--direct .cd-banner{background:linear-gradient(120deg,#2a3340 0%,#3a4556 55%,#55657a 100%);}
   /* Only the LOGO straddles the banner; the name/badge/industry sit BELOW the blue (align
      to the top so the heading starts on the white, never overlapping the gradient). */
@@ -1534,8 +1534,8 @@
   /* contracted / direct badge */
   #page-company .cd-badge{display:inline-flex;align-items:center;gap:7px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px;}
   #page-company .cd-badge::before{content:"";width:7px;height:7px;border-radius:50%;}
-  #page-company .cd-badge--repr{background:var(--accent-soft,#fff5d6);color:var(--accent-deep);}
-  #page-company .cd-badge--repr::before{background:var(--accent,#e8b53a);}
+  #page-company .cd-badge--repr{background:var(--banana-wash);color:var(--accent-deep);}
+  #page-company .cd-badge--repr::before{background:var(--gold);}
   #page-company .cd-badge--direct{background:var(--paper);color:var(--slate);border:1px solid var(--line);}
   #page-company .cd-badge--direct::before{background:var(--slate);}
 
@@ -1577,7 +1577,7 @@
   #page-company .cd-rel b{display:block;font-family:var(--font-display);font-weight:800;font-size:1.05rem;margin-bottom:8px;}
   #page-company .cd-rel p{font-size:.92rem;line-height:1.55;margin:0 0 16px;}
   #page-company .cd-rel .btn{width:100%;justify-content:center;}
-  #page-company .cd-rel--repr{background:var(--accent-soft,#fff5d6);border:1px solid var(--accent,#e8b53a);}
+  #page-company .cd-rel--repr{background:var(--banana-wash);border:1px solid var(--gold);}
   #page-company .cd-rel--repr b{color:var(--accent-deep);}
   #page-company .cd-rel--repr p{color:var(--ink);}
   #page-company .cd-rel--direct{background:var(--paper);border:1px solid var(--line);}
@@ -1675,6 +1675,12 @@
     .modal .m-actions .btn{width:100%;}
     /* the hero h1 min (40px) is oversized on a phone — esp. dense Japanese; settle it down */
     .hero h1{font-size:clamp(2.05rem,8.8vw,2.6rem);letter-spacing:-.01em;}
+  }
+  /* Narrow phones (iPhone-class, <=430px): even the shrunk wordmark + ENG/JPN + menu
+     overran 375px and forced a sideways scroll. Drop the wordmark here (the logo stays,
+     and .brand keeps its aria-label so the name is still announced). */
+  @media (max-width:430px){
+    .brand .brand-word{display:none;}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important;scroll-behavior:auto;}

@@ -8,7 +8,7 @@
   #page-team .team-lead{color:var(--slate);font-size:1.12rem;line-height:1.6;margin:18px 0 0;max-width:40em;text-wrap:pretty;}
 
   /* ---- featured member (single card for now) ---- */
-  #page-team .member--feature{display:flex;gap:28px;align-items:center;padding:32px clamp(24px,3vw,40px);background:var(--surface);border:1px solid var(--line-strong);border-radius:0;box-shadow:inset 4px 0 0 var(--accent);max-width:52rem;}
+  #page-team .member--feature{display:flex;gap:28px;align-items:center;padding:32px clamp(24px,3vw,40px);background:var(--surface);border:1px solid var(--line-strong);border-radius:0;box-shadow:inset 3px 0 0 var(--gold);max-width:52rem;}
   #page-team .member-face{flex:none;width:132px;height:132px;border-radius:50%;background:var(--neo-avatar) center/cover no-repeat;border:1px solid var(--line);}
   #page-team .member-body{min-width:0;}
   #page-team .member-body h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;font-size:1.6rem;line-height:1.12;color:var(--ink);margin:0 0 5px;}

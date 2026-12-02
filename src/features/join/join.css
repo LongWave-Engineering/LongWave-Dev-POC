@@ -34,14 +34,14 @@
   #page-join .join-levels b{font-weight:700;font-size:.96rem;color:var(--ink);}
   #page-join .join-levels small{font-size:.82rem;color:var(--slate);line-height:1.45;}
 
-  #page-join .join-error{color:var(--neg-fg,#b42318);font-size:.9rem;font-weight:600;margin:0 0 14px;}
+  #page-join .join-error{color:var(--danger-fg);font-size:.9rem;font-weight:600;margin:0 0 14px;}
   #page-join .join-error[hidden]{display:none;}
   #page-join .join-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px;}
   /* .btn's display beats the UA [hidden]{display:none}, so Back/Continue/Submit would all show
      at once — force any hidden button on the page (wizard + alerts) to actually hide. */
   #page-join .btn[hidden]{display:none;}
   #page-join .join-actions .btn--ghost{margin-right:auto;}
-  #page-join .join-success{margin-top:18px;padding:16px 18px;background:var(--pos-bg,#eafff3);border:1px solid var(--pos-fg,#1a7f4b);color:var(--pos-fg,#1a7f4b);font-weight:600;line-height:1.5;border-radius:0;}
+  #page-join .join-success{margin-top:18px;padding:16px 18px;background:var(--pos-bg);border:1px solid var(--pos-fg);color:var(--pos-fg);font-weight:600;line-height:1.5;border-radius:0;}
   #page-join .join-success[hidden]{display:none;}
   #page-join .join-legal{font-size:.78rem;color:var(--slate);line-height:1.5;margin:16px 0 0;}
 

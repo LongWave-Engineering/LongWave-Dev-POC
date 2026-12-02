@@ -4,7 +4,7 @@
 
   /* ---- hero: banner + overlapping logo + name ---- */
   #page-company .cd-hero{position:relative;}
-  #page-company .cd-banner{height:200px;background:linear-gradient(120deg,var(--navy) 0%,#1b2f52 40%,var(--sky-deep,#3f6ea5) 100%);}
+  #page-company .cd-banner{height:148px;background:linear-gradient(120deg,var(--navy) 0%,#1b2f52 40%,var(--sky-deep,#3f6ea5) 100%);}
   #page-company .cd-hero--direct .cd-banner{background:linear-gradient(120deg,#2a3340 0%,#3a4556 55%,#55657a 100%);}
   /* Only the LOGO straddles the banner; the name/badge/industry sit BELOW the blue (align
      to the top so the heading starts on the white, never overlapping the gradient). */
@@ -21,8 +21,8 @@
   /* contracted / direct badge */
   #page-company .cd-badge{display:inline-flex;align-items:center;gap:7px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px;}
   #page-company .cd-badge::before{content:"";width:7px;height:7px;border-radius:50%;}
-  #page-company .cd-badge--repr{background:var(--accent-soft,#fff5d6);color:var(--accent-deep);}
-  #page-company .cd-badge--repr::before{background:var(--accent,#e8b53a);}
+  #page-company .cd-badge--repr{background:var(--banana-wash);color:var(--accent-deep);}
+  #page-company .cd-badge--repr::before{background:var(--gold);}
   #page-company .cd-badge--direct{background:var(--paper);color:var(--slate);border:1px solid var(--line);}
   #page-company .cd-badge--direct::before{background:var(--slate);}
 
@@ -64,7 +64,7 @@
   #page-company .cd-rel b{display:block;font-family:var(--font-display);font-weight:800;font-size:1.05rem;margin-bottom:8px;}
   #page-company .cd-rel p{font-size:.92rem;line-height:1.55;margin:0 0 16px;}
   #page-company .cd-rel .btn{width:100%;justify-content:center;}
-  #page-company .cd-rel--repr{background:var(--accent-soft,#fff5d6);border:1px solid var(--accent,#e8b53a);}
+  #page-company .cd-rel--repr{background:var(--banana-wash);border:1px solid var(--gold);}
   #page-company .cd-rel--repr b{color:var(--accent-deep);}
   #page-company .cd-rel--repr p{color:var(--ink);}
   #page-company .cd-rel--direct{background:var(--paper);border:1px solid var(--line);}
