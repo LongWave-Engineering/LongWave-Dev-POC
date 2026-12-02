@@ -738,8 +738,11 @@
   #page-companies .co-badge--live{background:var(--pos-bg);border-color:transparent;color:var(--pos-fg);}
   #page-companies .co-badge--live .co-dot{background:var(--pos-fg);}
   #page-companies .co-badge--partner .co-dot{background:var(--sky-deep);}
-  /* DIRECT (marquee / non-client) — neutral, we don't represent them */
-  #page-companies .co-badge--direct{background:var(--paper);color:var(--slate);}
+  /* DIRECT (marquee / non-client), neutral since we don't represent them. Transparent
+     fill (like --partner) so the slate label sits on the card's white surface at
+     4.74:1 (AA); on --paper it was 4.38:1. The slate dot + "Direct" label carry the
+     distinction from --partner's sky dot, so no background is needed to set it apart. */
+  #page-companies .co-badge--direct{color:var(--slate);}
   #page-companies .co-badge--direct .co-dot{background:var(--slate);}
   /* a left accent bar sorts the grid into the two relationships at a glance: gold = we
      represent this company, slate = direct listing. Pseudo-element so card hover's
