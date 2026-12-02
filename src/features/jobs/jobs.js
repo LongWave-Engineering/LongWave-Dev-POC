@@ -116,12 +116,11 @@
      The title is never clamped, so the whole role name is always visible. */
   function cardHTML(job){
     var c=COMPANIES[job.co];
-    var tags = (job.direct ? '<span class="tag tag--direct">'+ esc(t("jd_direct_badge")) +'</span>' : '') + jpTag(job.jp) + '<span class="tag tag--meta">'+ esc(remoteLabel(job.remote)) +'</span>';
+    var tags = (job.hot ? '<span class="tag tag--hot">🔥 '+ esc(t("hot")) +'</span>' : '') + (job.direct ? '<span class="tag tag--direct">'+ esc(t("jd_direct_badge")) +'</span>' : '') + jpTag(job.jp) + '<span class="tag tag--meta">'+ esc(remoteLabel(job.remote)) +'</span>';
     if(job.abroad) tags += '<span class="tag tag--meta">'+ esc(t("lbl_abroad")) +'</span>';
     if(job.visa) tags += '<span class="tag tag--meta">'+ esc(t("lbl_visa")) +'</span>';
     (job.stack||[]).slice(0,3).forEach(function(s){ tags += '<span class="tag tag--tech">'+ esc(s) +'</span>'; });
-    return (job.hot ? '<span class="badge-hot">🔥 '+ esc(t("hot")) +'</span>' : '')+
-      '<span class="jc-logo">'+ avatarHTML(c) +'</span>'+
+    return '<span class="jc-logo">'+ avatarHTML(c) +'</span>'+
       '<span class="jc-main">'+
         '<span class="jc-role">'+ softBreak(esc(roleL(job))) +'</span>'+
         (roleDetailL(job) ? '<span class="jc-role-detail">'+ esc(roleDetailL(job)) +'</span>' : '')+
@@ -182,8 +181,8 @@
     open.setAttribute("aria-label", t("aria_open_role").replace("{role}", roleL(job)).replace("{co}", COMPANIES[job.co].name));
     /* NO modal on the jobs page: selecting a row renders its full JD inline in #selected-detail */
     open.addEventListener("click", function(){ selectJob(job, {user:true}); });
-    /* content first (fills the row), then the save/select cluster at the right edge — matches
-       the CSS design intent and keeps the HOT badge (top-left, over the logo) clear of it */
+    /* content first (fills the row), then the save/select cluster at the right edge, matching
+       the CSS design intent. The HOT flag is now an inline tag, so it no longer overlays the logo. */
     card.appendChild(open); card.appendChild(corner);
     jobGrid.appendChild(card);
   }
