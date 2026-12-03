@@ -48,6 +48,17 @@ test("classifySpec() routes Computer Vision titles to the CV spec, before generi
   assert.ok(!LW.HIDDEN_SPECS.includes("Computer Vision"));
 });
 
+test("classifySpec() splits Machine Learning out of AI / ML; generative-AI stays AI / ML", () => {
+  for (const role of ["Machine Learning Engineer", "機械学習エンジニア", "MLOps Engineer", "Data Scientist", "Deep Learning Researcher"]) {
+    assert.equal(LW.classifySpec({ role }), "Machine Learning", `role="${role}"`);
+  }
+  // Generative / LLM / agent roles remain under AI / ML (not swallowed by the ML rule).
+  for (const role of ["AI Engineer", "LLM Application Engineer", "生成AIエンジニア", "AI Agent Engineer"]) {
+    assert.equal(LW.classifySpec({ role }), "AI / ML", `role="${role}"`);
+  }
+  assert.ok(LW.SPECS.includes("Machine Learning") && !LW.HIDDEN_SPECS.includes("Machine Learning"));
+});
+
 test("classifySpec() considers the tech stack, not just the title", () => {
   // bare "Engineer" would be Software Engineering, but a dbt stack pushes it to Data Engineering
   assert.equal(LW.classifySpec({ role: "Engineer", stack: ["dbt"] }), "Data Engineering");
@@ -118,7 +129,7 @@ test("HIDDEN_SPECS lists non-tech buckets, all members of SPECS", () => {
 test("classifySpec() handles Japanese role titles", () => {
   assert.equal(LW.classifySpec({ role: "セキュリティエンジニア" }), "Security");
   assert.equal(LW.classifySpec({ role: "プロダクトマネージャー" }), "Product Management");
-  assert.equal(LW.classifySpec({ role: "データサイエンティスト" }), "AI / ML");
+  assert.equal(LW.classifySpec({ role: "データサイエンティスト" }), "Machine Learning"); // data science moved to Machine Learning (ML split, 2026-12-03)
   assert.equal(LW.classifySpec({ role: "軽貨物ドライバー" }), "Corporate & Ops");
 });
 
