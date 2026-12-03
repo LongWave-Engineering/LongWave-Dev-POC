@@ -17,6 +17,34 @@
     if(typeof repaintOpenModal==="function") repaintOpenModal();
     sizeHeadWaves();   /* text may have changed length (EN⇄JA) → re-fit the heading waves */
     setRouteMeta(currentRoute);   /* keep <title>/meta in the active language */
+    polishLogos(document);   /* re-flag any colour-background logos after a full re-render */
+  }
+  /* --- logo polish: a company logo whose own background is a solid brand colour looks like a
+     colour block floating in the white tile. Detect it at runtime (sample the four corners of the
+     loaded image) and let it fill the tile as a clean brand icon instead. Canvas reads only
+     same-origin / data-URI logos; a cross-origin logo throws and is simply left padded as-is. --- */
+  function polishLogos(root){
+    var imgs=(root||document).querySelectorAll(".avatar img:not([data-pl])");
+    for(var i=0;i<imgs.length;i++){ (function(im){
+      im.setAttribute("data-pl","1");
+      function check(){
+        try{
+          var w=im.naturalWidth,h=im.naturalHeight; if(!w||!h) return;
+          var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+          var cx=cv.getContext("2d"); cx.drawImage(im,0,0);
+          var P=[[1,1],[w-2,1],[1,h-2],[w-2,h-2]], oc=0;
+          for(var j=0;j<4;j++){ var d=cx.getImageData(P[j][0],P[j][1],1,1).data; if(d[3]>200 && !(d[0]>238&&d[1]>238&&d[2]>238)) oc++; }
+          if(oc>=3){ var a=im.closest(".avatar"); if(a) a.classList.add("avatar--bleed"); }
+        }catch(e){}
+      }
+      if(im.complete && im.naturalWidth) check(); else im.addEventListener("load", check, {once:true});
+    })(imgs[i]); }
+  }
+  if(!window.__logoPolish){
+    window.__logoPolish=1;
+    var _plTimer=null;
+    var _plObs=new MutationObserver(function(){ if(_plTimer) return; _plTimer=setTimeout(function(){ _plTimer=null; polishLogos(document); }, 120); });
+    if(document.body) _plObs.observe(document.body,{childList:true,subtree:true});
   }
   /* Language toggle: FADE-THROUGH. Crossfading old+new copy double-images the text (you see
      the old jobs/companies ghosting through the new ones — janky). Instead: fade the changing
