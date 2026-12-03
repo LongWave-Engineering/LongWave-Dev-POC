@@ -202,8 +202,16 @@
       jobGrid.appendChild(b);
     }
   }
+  /* the mobile "Filters" toggle shows a count of active filters so a collapsed bar still
+     tells the user filters are applied */
+  function updateFilterBadge(f){
+    var b=$("#fbToggleBadge"); if(!b) return;
+    var n=(f.q?1:0)+(f.jp||[]).length+(f.remote||[]).length+(f.spec||[]).length+(f.loc||[]).length+(f.stack||[]).length;
+    if(n>0){ b.textContent=n; b.hidden=false; } else { b.hidden=true; }
+  }
   function renderJobs(animate){
     var f=getFilters();
+    updateFilterBadge(f);
     var doAnimate=animate===true;   /* only play the card entrance on a fresh view (Saved / toggle), not on every filter keystroke */
     updateApplyNotice();   /* keep the "you've used all 10" banner in sync on every render */
     /* LinkedIn-style board: NO "pick a filter first" gate — results show immediately, dense.
@@ -451,6 +459,9 @@
     var clr=$("#selClear"); if(clr) clr.addEventListener("click", clearSelection);
     var ap=$("#selApply"); if(ap) ap.addEventListener("click", function(){ openSignup("job", selectedJobs()); });
     var st=$("#savedToggle"); if(st) st.addEventListener("click", function(){ savedOnly=!savedOnly; if(savedOnly) showAllJobs=false; renderJobs(true); });
+    /* mobile: the "Filters" button collapses/expands the facet row */
+    var fbToggle=$("#fbToggle"), fbBar=$("#jobsFilters");
+    if(fbToggle && fbBar){ fbToggle.addEventListener("click", function(){ var open=fbBar.classList.toggle("filters-open"); fbToggle.setAttribute("aria-expanded", open?"true":"false"); }); }
   })();
 
   /* keyboard: ↑/↓ walk the role list and live-render each role inline (LinkedIn feel).

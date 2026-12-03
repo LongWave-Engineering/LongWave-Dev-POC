@@ -487,6 +487,12 @@
   #page-jobs .fb-search input{border:0;outline:0;background:transparent;padding:10px 0;font-size:1rem;width:100%;color:var(--ink);}
   #page-jobs .fb-search svg{width:16px;height:16px;color:var(--slate);flex:none;}
   #page-jobs .fb-facet{flex:0 1 auto;min-width:150px;}
+  /* mobile-only "Filters" collapse toggle (hidden on desktop, where the full bar shows) */
+  #page-jobs .fb-toggle{display:none;align-items:center;gap:8px;flex:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:0;padding:9px 14px;font-size:.92rem;font-weight:700;color:var(--ink);font-family:inherit;cursor:pointer;}
+  #page-jobs .fb-toggle-chev{width:15px;height:15px;color:var(--slate);transition:transform .15s ease;}
+  #page-jobs .fb-toggle[aria-expanded="true"] .fb-toggle-chev{transform:rotate(180deg);}
+  #page-jobs .fb-toggle-badge{min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;background:var(--navy);color:#fff;font-size:.68rem;font-weight:700;border-radius:999px;font-variant-numeric:tabular-nums;}
+  #page-jobs .fb-toggle-badge[hidden]{display:none;}
 
   /* ---- multi-select facet widget (summary button + ARIA listbox popover) ---- */
   #page-jobs .msel{position:relative;}
@@ -664,9 +670,21 @@
     #page-jobs{--hdr-h:77px;}
     #page-jobs .jobs-board{height:calc(100dvh - var(--hdr-h));}
     #page-jobs .jobs-filterbar{gap:8px 10px;padding:10px 16px;}
-    #page-jobs .fb-search{flex:1 1 100%;max-width:none;}
-    #page-jobs .fb-facet{flex:1 1 44%;min-width:0;}
-    #page-jobs .result-count{order:5;}
+    #page-jobs .fb-search{flex:1 1 auto;max-width:none;min-width:0;}
+    #page-jobs .fb-toggle{display:flex;}
+    /* collapsed by default on a phone: only the search + the Filters toggle show, so the
+       list of roles is visible immediately instead of a screen full of dropdowns. */
+    #page-jobs .jobs-filterbar .fb-facet,
+    #page-jobs .jobs-filterbar .fclear,
+    #page-jobs .jobs-filterbar .result-count,
+    #page-jobs .jobs-filterbar .jobs-saved-toggle{display:none;}
+    /* expanded (Filters tapped): reveal the facets (two per row), clear, saved and the count */
+    #page-jobs .jobs-filterbar.filters-open .fb-facet{display:block;flex:1 1 44%;min-width:0;}
+    #page-jobs .jobs-filterbar.filters-open .fclear{display:inline-block;}
+    #page-jobs .jobs-filterbar.filters-open .result-count{display:inline;order:5;flex:1 1 100%;}
+    #page-jobs .jobs-filterbar.filters-open .jobs-saved-toggle{display:inline-flex;flex:1 1 100%;justify-content:center;}
+    /* opening a role goes FULL-SCREEN: hide the filter bar so the JD is not squished under it */
+    #page-jobs .jobs-board:has(.split-jobs.detail-open) .jobs-filterbar{display:none;}
     #page-jobs .split-jobs{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
     #page-jobs .job-scroll,#page-jobs .detail-column{grid-area:1/1;border-right:0;}
     #page-jobs .detail-column{display:none;}
@@ -1903,6 +1921,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
         <input type="text" id="filterSearch" data-i18n-ph="filter_search_ph" placeholder="" aria-label="Search roles" data-i18n-aria="aria_search" />
       </div>
+      <button class="fb-toggle" id="fbToggle" type="button" aria-expanded="false" aria-controls="jobsFilters">
+        <span data-i18n="filter_toggle">Filters</span><span class="fb-toggle-badge" id="fbToggleBadge" hidden></span>
+        <svg class="fb-toggle-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
       <div class="fb-facet">
         <span class="sr-only glab" id="lbl-filterSpec" data-i18n="f_grp_spec">Specialty</span>
         <div class="msel" id="filterSpec"></div>
@@ -3616,7 +3638,7 @@
       filter_search_ph:"Search roles, companies, tech…",
       filter_jp_all:"Any level", filter_jp_none:"No Japanese required", filter_jp_conv:"Conversational", filter_jp_biz:"Business",
       filter_rem_all:"Any work style", filter_rem_full:"Full remote", filter_rem_part:"Hybrid", filter_rem_no:"On-site",
-      filter_spec_all:"All specialties", filter_stack_all:"Any tech", filter_loc_all:"Any location", filter_clear:"Clear filters",
+      filter_spec_all:"All specialties", filter_stack_all:"Any tech", filter_loc_all:"Any location", filter_clear:"Clear filters", filter_toggle:"Filters",
       comp_h1:"Companies we work with",
       comp_sub:"Companies in our network, including teams hiring with us and companies where we've placed engineers. No role listed yet? Ask us; we often have unlisted positions.",
       comp_view_co:"Learn more & ask →", comp_view_co_a11y:"learn more and ask about roles",
@@ -3808,7 +3830,7 @@
       filter_search_ph:"職種・企業・技術で検索…",
       filter_jp_all:"すべて", filter_jp_none:"日本語不問", filter_jp_conv:"日常会話", filter_jp_biz:"ビジネス",
       filter_rem_all:"すべて", filter_rem_full:"フルリモート", filter_rem_part:"ハイブリッド", filter_rem_no:"出社",
-      filter_spec_all:"すべての職種", filter_stack_all:"すべての技術", filter_loc_all:"すべての勤務地", filter_clear:"条件をクリア",
+      filter_spec_all:"すべての職種", filter_stack_all:"すべての技術", filter_loc_all:"すべての勤務地", filter_clear:"条件をクリア", filter_toggle:"絞り込み",
       comp_h1:"パートナー企業",
       comp_sub:"私たちとつながりのある企業です。採用を支援中のチームや、エンジニアをご紹介した企業を含みます。求人が未掲載でも、お気軽にお問い合わせください。非公開の求人をお預かりしていることもあります。",
       comp_view_co:"詳細・お問い合わせ →", comp_view_co_a11y:"詳細を見て問い合わせる",
@@ -4226,8 +4248,16 @@
       jobGrid.appendChild(b);
     }
   }
+  /* the mobile "Filters" toggle shows a count of active filters so a collapsed bar still
+     tells the user filters are applied */
+  function updateFilterBadge(f){
+    var b=$("#fbToggleBadge"); if(!b) return;
+    var n=(f.q?1:0)+(f.jp||[]).length+(f.remote||[]).length+(f.spec||[]).length+(f.loc||[]).length+(f.stack||[]).length;
+    if(n>0){ b.textContent=n; b.hidden=false; } else { b.hidden=true; }
+  }
   function renderJobs(animate){
     var f=getFilters();
+    updateFilterBadge(f);
     var doAnimate=animate===true;   /* only play the card entrance on a fresh view (Saved / toggle), not on every filter keystroke */
     updateApplyNotice();   /* keep the "you've used all 10" banner in sync on every render */
     /* LinkedIn-style board: NO "pick a filter first" gate — results show immediately, dense.
@@ -4475,6 +4505,9 @@
     var clr=$("#selClear"); if(clr) clr.addEventListener("click", clearSelection);
     var ap=$("#selApply"); if(ap) ap.addEventListener("click", function(){ openSignup("job", selectedJobs()); });
     var st=$("#savedToggle"); if(st) st.addEventListener("click", function(){ savedOnly=!savedOnly; if(savedOnly) showAllJobs=false; renderJobs(true); });
+    /* mobile: the "Filters" button collapses/expands the facet row */
+    var fbToggle=$("#fbToggle"), fbBar=$("#jobsFilters");
+    if(fbToggle && fbBar){ fbToggle.addEventListener("click", function(){ var open=fbBar.classList.toggle("filters-open"); fbToggle.setAttribute("aria-expanded", open?"true":"false"); }); }
   })();
 
   /* keyboard: ↑/↓ walk the role list and live-render each role inline (LinkedIn feel).
@@ -4704,45 +4737,6 @@
    the single-file site works offline with no external requests. Low-quality marks are
    deliberately absent — those companies render as brand-coloured wordmark chips instead. */
   var PARTNERS = [
-    {
-      "name": "ExaWizards",
-      "color": "#ED6C00",
-      "mono": "EX",
-      "industry": {
-        "en": "AI · Enterprise",
-        "ja": "AI・エンタープライズ"
-      },
-      "blurb": {
-        "en": "ExaWizards is a Tokyo-listed AI company that builds machine-learning products for industries including healthcare, elderly care, HR and finance, applying AI to social and labour challenges.",
-        "ja": "エクサウィザーズは、医療・介護・人事・金融などの分野向けにAI・機械学習プロダクトを開発する東証上場のAI企業です。社会課題や人手不足の解決にAIを活用することを目指しています。"
-      }
-    },
-    {
-      "name": "VisasQ",
-      "color": "#2F7DD1",
-      "mono": "VQ",
-      "industry": {
-        "en": "Expert network · SaaS",
-        "ja": "エキスパートネットワーク・SaaS"
-      },
-      "blurb": {
-        "en": "VisasQ is a Tokyo-listed knowledge platform that connects companies with a large network of industry experts for spot consultations and research interviews.",
-        "ja": "ビザスクは、企業と各業界の専門家をつなぎ、スポットコンサルティングやインタビュー調査を提供する東証上場のナレッジプラットフォームです。"
-      }
-    },
-    {
-      "name": "WeWork",
-      "color": "#1A1A1A",
-      "mono": "WW",
-      "industry": {
-        "en": "Coworking · Workspace",
-        "ja": "コワーキング・ワークスペース"
-      },
-      "blurb": {
-        "en": "WeWork provides flexible, fully serviced coworking and private office space across major cities in Japan, used by startups, enterprises and remote teams.",
-        "ja": "WeWorkは、日本の主要都市で、柔軟に利用できるフルサービスのコワーキングスペースや個室オフィスを提供しています。スタートアップから大企業、リモートチームまで幅広く利用されています。"
-      }
-    },
     {
       "name": "TechTouch",
       "color": "#0ea5a4",
