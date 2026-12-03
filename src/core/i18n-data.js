@@ -95,7 +95,7 @@
       pt3_b:"Tell us what you're after. We learn your needs and bring you roles that genuinely fit, not whatever happens to be open.",
       hot_h2:"Roles hiring right now", hot_more:"See all jobs →",
       /* --- redesign v3 "h-hero" home strings --- */
-      hh_l1:"Your skills.", hh_l2:"Your Japanese.", hh_l3:"Your Japan.",
+      hh_l1:"Japan's bilingual", hh_l2:"engineering", hh_l3:"job board.", hh_eyebrow:"635 open roles · 126 companies · updated daily", hh_sub:"For English-speaking and bilingual engineers, QA to EM. Salary on every listing, visa-friendly roles flagged, and a dedicated recruiter, backed by a licensed Tokyo agency, in your corner.", hh_trust:"Licensed recruiting agency · Tokyo 13-ユ-314616",
       hs_level:"Your Japanese level", jp_none:"None",
       hs_role:"Role or skill", hs_role_ph:"React, Python, iOS…", hs_loc:"Location",
       loc_all:"All Japan", loc_remote:"Remote", hs_go:"Find my next move",
@@ -287,7 +287,7 @@
       pt3_b:"まずはご希望をお聞かせください。空いているだけの求人ではなく、あなたに本当に合う求人だけをご紹介します。",
       hot_h2:"積極採用中の求人", hot_more:"すべての求人 →",
       /* --- redesign v3 "h-hero" home strings --- */
-      hh_l1:"あなたのスキル。", hh_l2:"あなたの日本語。", hh_l3:"あなたの日本。",
+      hh_l1:"日本のエンジニアのための", hh_l2:"バイリンガル", hh_l3:"求人サイト。", hh_eyebrow:"公開求人635件・掲載企業126社・毎日更新", hh_sub:"英語話者もバイリンガルも歓迎。QAからEMまで、全求人に給与を明記し、ビザ対応の求人には印をつけます。許可を受けた東京の人材紹介会社の専任担当者が伴走します。", hh_trust:"有料職業紹介事業許可 13-ユ-314616（東京）",
       hs_level:"日本語レベル", jp_none:"なし",
       hs_role:"職種・スキル", hs_role_ph:"React、Python、iOS…", hs_loc:"勤務地",
       loc_all:"全国", loc_remote:"リモート", hs_go:"求人を探す",
