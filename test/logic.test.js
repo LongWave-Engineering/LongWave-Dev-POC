@@ -37,6 +37,17 @@ test("classifySpec() maps roles to the right specialty (order-sensitive rules)",
   }
 });
 
+test("classifySpec() routes Computer Vision titles to the CV spec, before generic AI / ML", () => {
+  for (const role of ["Computer Vision Engineer", "コンピュータビジョンエンジニア", "画像認識AIエンジニア", "Object Detection Researcher"]) {
+    assert.equal(LW.classifySpec({ role }), "Computer Vision", `role="${role}"`);
+  }
+  // A plain AI/ML title with no vision signal still lands in AI / ML (CV did not swallow it).
+  assert.equal(LW.classifySpec({ role: "AI Engineer" }), "AI / ML");
+  // "Computer Vision" is a real, non-hidden SPECS member (an empty-but-valid filter today).
+  assert.ok(LW.SPECS.includes("Computer Vision"));
+  assert.ok(!LW.HIDDEN_SPECS.includes("Computer Vision"));
+});
+
 test("classifySpec() considers the tech stack, not just the title", () => {
   // bare "Engineer" would be Software Engineering, but a dbt stack pushes it to Data Engineering
   assert.equal(LW.classifySpec({ role: "Engineer", stack: ["dbt"] }), "Data Engineering");

@@ -31,7 +31,7 @@
 
     /* Canonical, ordered specialty list (drives the filter dropdown order).
        Every value classifySpec() can return MUST appear here — guarded by a test. */
-    var SPECS = ["Frontend","Backend","Full-Stack","Software Engineering","Mobile","AI / ML","Data Engineering","SRE / Infra","Security","QA / Test","UI/UX & Design","Hardware & Mfg","Product Management","Project / Program Mgmt","Engineering Management","Consulting","Sales & BD","Management","Corporate & Ops","Other"];
+    var SPECS = ["Frontend","Backend","Full-Stack","Software Engineering","Mobile","AI / ML","Computer Vision","Data Engineering","SRE / Infra","Security","QA / Test","UI/UX & Design","Hardware & Mfg","Product Management","Project / Program Mgmt","Engineering Management","Consulting","Sales & BD","Management","Corporate & Ops","Other"];
 
     /* Non-tech specialties hidden from the public board (a tech-only board, per
        the 10/14 call). Jobs that classify into one of these are dropped in
@@ -57,6 +57,11 @@
       { spec:"QA / Test", kw:["qa engineer","qa manager","qa lead","qa)"," qa ","sdet","engineer in test","quality engineer","quality assurance","test engineer","test automation","テストエンジニア","品質保証","qaエンジニア"] },
       { spec:"Engineering Management", kw:["engineering manager","engineering lead","vpoe","vp of engineering","vp of technology","vpot","head of engineering","director of engineering","senior engineering manager","エンジニアリングマネージャー","エンジニアリングマネジャー","開発責任者","技術責任者","開発部長","エンジニアリング部長"] },
       { spec:"UI/UX & Design", kw:["ui/ux","ux design","ux)","designer","product design","communication design","web design","cg design","3d / cg","3d/cg","blender","デザイナー","デザイン","フォトグラファー","video editor","動画","映像","クリエイティブ","creator","カメラ"] },
+      /* Computer Vision — carved out of AI / ML so vision roles are filterable on their own.
+         Placed BEFORE AI / ML (first-match-wins) so a CV title beats the generic AI/ML bucket,
+         and uses "画像認識"/image-recognition (an AI signal), never bare "画像処理" (which the
+         Hardware & Mfg rule owns as "image processing"). Kept off bare "cv" (résumé collision). */
+      { spec:"Computer Vision", kw:["computer vision","コンピュータビジョン","コンピュータービジョン","画像認識","物体検出","object detection","image recognition","opencv"] },
       { spec:"AI / ML", kw:["ai engineer","ml engineer","ai/ml","ml/ai","machine learning","data scientist","data science","data & ai","ml platform","ai platform","ml modeling","ai researcher","research engineer","llm","deep learning"," nlp ","agent harness","ai evaluation","ai success","ai application engineer","ai agent engineer","prompt","データサイエン","機械学習","生成ai","aiエンジニア"] },
       { spec:"Data Engineering", kw:["data engineer","analytics engineer","data analyst","data platform","data infrastructure","data enablement"," dbt"," etl","データエンジニア","データ基盤"] },
       { spec:"SRE / Infra", kw:["sre","site reliability","infrastructure","platform engineer","platform microservices","cloud engineer","cloud security","cloud infrastructure","devops","dbre","network engineer","iam ","reliability engineer","インフラ","基盤エンジニア","ネットワークエンジニア","クラウドエンジニア"] },
