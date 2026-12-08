@@ -1,37 +1,28 @@
 <div class="page" id="page-home">
 
-  <!-- HERO: headline + quick-filter card + 3D mascot -->
-  <section class="h-hero">
-    <div class="wrap h-hero-grid">
-      <div class="h-hero-copy">
-        <span class="h-hero-eyebrow" data-i18n="hh_eyebrow">635 open roles · 126 companies · updated daily</span>
-        <h1 class="h-h1"><span data-i18n="hh_l1">Japan's bilingual</span><span data-i18n="hh_l2">engineering</span><span class="accent" data-i18n="hh_l3">job board.</span></h1>
-        <p class="h-sub" data-i18n="hh_sub">For English-speaking and bilingual engineers, QA to EM. Salary on every listing, visa-friendly roles flagged, and a dedicated recruiter, backed by a licensed Tokyo agency, in your corner.</p>
-        <p class="h-trust" data-i18n="hh_trust">Licensed recruiting agency · Tokyo 13-ユ-314616</p>
-        <form class="h-search" id="homeSearch" aria-label="Quick job search">
-          <fieldset class="h-levels-field">
-            <legend data-i18n="hs_level">Your Japanese level</legend>
-            <div class="h-levels" role="group">
-              <label><input type="radio" name="jp" value="" checked><span data-i18n="jp_none">None</span></label>
-              <label><input type="radio" name="jp" value="N3"><span>N3</span></label>
-              <label><input type="radio" name="jp" value="N2"><span>N2</span></label>
-              <label><input type="radio" name="jp" value="N1"><span>N1</span></label>
-            </div>
-          </fieldset>
-          <div class="h-fields">
-            <label class="h-field"><span data-i18n="hs_role">ROLE OR SKILL</span><input name="q" id="homeQ" data-i18n-ph="hs_role_ph" placeholder="React, Python, iOS…"></label>
-            <label class="h-field"><span data-i18n="hs_loc">LOCATION</span><select name="loc" id="homeLoc">
-              <option value="" data-i18n="loc_all">All Japan</option>
-              <option value="Tokyo">Tokyo</option>
-              <option value="Osaka">Osaka</option>
-              <option value="Fukuoka">Fukuoka</option>
-              <option value="Remote" data-i18n="loc_remote">Remote</option>
-            </select></label>
-            <button class="btn btn--primary h-go" type="submit"><span data-i18n="hs_go">Find my next move</span> →</button>
-          </div>
-        </form>
-      </div>
-      <div class="h-hero-art" role="img" aria-label="Tokyo Samurai Dev mascot" data-i18n-aria="aria_mascot"></div>
+  <!-- FIRST VIEW (fv-2612): count + #1 headline + Fuji×sakura mascot background -->
+  <section class="fv" aria-labelledby="fv-h1">
+    <div class="fv-art" role="img" data-i18n-aria="fv_art" aria-label="Mount Fuji, cherry blossoms and the Tokyo Samurai Dev mascot"></div>
+    <div class="wrap fv-in">
+      <span class="fv-kicker"><i class="fv-dot" aria-hidden="true"></i><span data-i18n="fv_kicker">LIVE · UPDATED DAILY</span></span>
+      <p class="fv-big" data-i18n="fv_big"><b class="fv-count"></b><small>bilingual tech jobs</small></p>
+      <h1 class="fv-h1" id="fv-h1" aria-describedby="fv-note" data-i18n="fv_h1">Japan's <em>#1</em> job board<br>built for bilingual engineers.<sup class="fv-star">*</sup></h1>
+      <form class="fv-search" id="homeSearch" aria-label="Quick job search">
+        <div class="fv-lv" role="radiogroup" aria-label="Your Japanese level" data-i18n-aria="hs_level">
+          <label><input type="radio" name="jp" value="none"><span data-i18n="fv_lv_none">None</span></label>
+          <label><input type="radio" name="jp" value="conversational"><span data-i18n="filter_jp_conv">Conversational</span></label>
+          <label><input type="radio" name="jp" value="business" checked><span data-i18n="filter_jp_biz">Business</span></label>
+        </div>
+        <input class="fv-skill" name="q" id="homeQ" data-i18n-ph="fv_skill_ph" placeholder="Skill or role" aria-label="Skill or role" data-i18n-aria="fv_skill_ph">
+        <button class="fv-go" type="submit" data-i18n="fv_go">Search <b class="fv-count"></b> jobs →</button>
+      </form>
+      <ul class="fv-checks">
+        <li><span class="fv-ck" aria-hidden="true">✓</span> <span data-i18n="fv_c1">Salary on every job</span></li>
+        <li><span class="fv-ck" aria-hidden="true">✓</span> <span data-i18n="fv_c2">Japanese level on every job</span></li>
+        <li><span class="fv-ck" aria-hidden="true">✓</span> <span data-i18n="fv_c3">Free bilingual recruiter</span></li>
+      </ul>
+      <p class="fv-stats" data-i18n="fv_trust"><b>126</b> companies in our network · <b>13-ユ-314616</b> licensed agency</p>
+      <p class="fv-note" id="fv-note" data-i18n="fv_note">* Based on our comparison of listing counts with other job boards in Japan dedicated to tech roles for English-speaking / bilingual engineers. As of Dec 8, 2026, our research.</p>
     </div>
   </section>
 
