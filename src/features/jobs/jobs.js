@@ -247,9 +247,18 @@
   }
   /* select a role: highlight its row, render its JD inline, and (on a user tap on mobile)
      swap the single column from the list to the detail (mockup .detail-open pattern). */
+  /* A short PUBLIC label for analytics: "Company - Role", nothing about the visitor. */
+  function jobLabel(job){
+    try{
+      var c = (typeof COMPANIES!=="undefined" && job && COMPANIES[job.co]) ? COMPANIES[job.co].name : ((job && job.co) || "");
+      var r = (typeof roleL==="function") ? roleL(job) : ((job && job.role) || "");
+      return (c ? c + " - " : "") + r;
+    }catch(_){ return (job && (job.role||"")) || ""; }
+  }
   function selectJob(job, opts){
     opts=opts||{};
     selectedJob=job;
+    if(opts.user && typeof lwTrack==="function") lwTrack("job_open", jobLabel(job));
     highlightSelectedRow();
     renderSelectedDetail(job);
     if(typeof hydrateJob==="function") hydrateJob(job);

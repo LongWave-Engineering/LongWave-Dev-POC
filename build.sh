@@ -64,6 +64,7 @@ BODY=(
 # ---- app JS (load order; one shared IIFE) ----
 JS=(
   src/core/intro.js
+  src/core/track.js
   shared/logic.js
   src/core/data.js
   src/core/i18n-data.js

@@ -18,6 +18,11 @@
        slips through — the picker/modal already gate this; this is defence-in-depth. */
     if(arr.length && typeof remainingApplies==="function") arr = arr.slice(0, remainingApplies());
     pendingApplyJobs = arr;
+    /* one apply_click per role being applied to (first-party + GA4) — the admin
+       Dashboard ranks roles by apply intent. No-op when no roles are carried. */
+    if(arr.length && typeof lwTrack==="function" && typeof jobLabel==="function"){
+      arr.forEach(function(j){ lwTrack("apply_click", jobLabel(j)); });
+    }
     pendingApplyJobIds = LW.normalizeJobIds(arr.map(function(j){ return j.id; }));
     $("#suSuccess").style.display="none"; $("#suForm").style.display="";
     /* clear every field so a returning visitor (or a second person on the same device)

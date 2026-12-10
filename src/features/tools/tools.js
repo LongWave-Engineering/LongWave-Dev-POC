@@ -78,7 +78,8 @@
         document.querySelectorAll("#page-tools .tool-panel").forEach(function(x){ x.hidden = true; });
         document.querySelectorAll("#page-tools [data-tool-open]").forEach(function(b){ b.setAttribute("aria-expanded","false"); });
         if (p){ p.hidden = !show; open.setAttribute("aria-expanded", show?"true":"false");
-          if (show){ (id==="tool-takehome" ? renderTakeHome : renderHsp)(); p.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); } }
+          if (show){ (id==="tool-takehome" ? renderTakeHome : renderHsp)(); p.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+            if (typeof lwTrack==="function") lwTrack("tool_use", open.getAttribute("data-tool-open")); } }
         return;
       }
       var close = e.target.closest("[data-tool-close]");

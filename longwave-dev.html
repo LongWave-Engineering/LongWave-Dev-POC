@@ -2891,6 +2891,28 @@
 
 
 
+/* core/track.js — first-party + GA4 event beacon.
+   In-page actions the URL can't show — opening a job (the JD renders inline, no
+   hash change), clicking apply, using a tool — are invisible to page-view
+   analytics. lwTrack records them two ways, both fire-and-forget and both safe
+   when absent:
+     - a same-origin POST to /api/ev -> the proxy's cookieless counter, which
+       feeds the admin Dashboard (dev-platform-web server/traffic.js). No cookie,
+       no identifier, nothing about the visitor is stored.
+     - gtag('event', ...) -> GA4, when the live proxy has injected it.
+   `label` is a short PUBLIC display string (a company - role, a tool name), never
+   anything personal. It never throws into the handler that called it: a metric is
+   not worth breaking a click. Hoisted within the one shared IIFE, so every
+   feature file can call it. */
+  function lwTrack(name, label){
+    try{
+      name = String(name || "");
+      label = String(label == null ? "" : label).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80);
+      if(!name || !label) return;
+      if(typeof window.gtag === "function") window.gtag("event", name, { label: label });
+      if(navigator.sendBeacon) navigator.sendBeacon("/api/ev", JSON.stringify({ e: name, l: label }));
+    }catch(_){ /* never break the UI for a metric */ }
+  }
 /* shared/logic.js — pure, framework-free domain logic (LW.*), shared by BOTH apps.
    No DOM, no app state, no Node APIs, so the exact same code is used by the browser
    bundle (exposed as `LW` in the IIFE scope), require()'d by the Node unit tests in
@@ -4358,9 +4380,18 @@
   }
   /* select a role: highlight its row, render its JD inline, and (on a user tap on mobile)
      swap the single column from the list to the detail (mockup .detail-open pattern). */
+  /* A short PUBLIC label for analytics: "Company - Role", nothing about the visitor. */
+  function jobLabel(job){
+    try{
+      var c = (typeof COMPANIES!=="undefined" && job && COMPANIES[job.co]) ? COMPANIES[job.co].name : ((job && job.co) || "");
+      var r = (typeof roleL==="function") ? roleL(job) : ((job && job.role) || "");
+      return (c ? c + " - " : "") + r;
+    }catch(_){ return (job && (job.role||"")) || ""; }
+  }
   function selectJob(job, opts){
     opts=opts||{};
     selectedJob=job;
+    if(opts.user && typeof lwTrack==="function") lwTrack("job_open", jobLabel(job));
     highlightSelectedRow();
     renderSelectedDetail(job);
     if(typeof hydrateJob==="function") hydrateJob(job);
@@ -6974,6 +7005,11 @@
        slips through — the picker/modal already gate this; this is defence-in-depth. */
     if(arr.length && typeof remainingApplies==="function") arr = arr.slice(0, remainingApplies());
     pendingApplyJobs = arr;
+    /* one apply_click per role being applied to (first-party + GA4) — the admin
+       Dashboard ranks roles by apply intent. No-op when no roles are carried. */
+    if(arr.length && typeof lwTrack==="function" && typeof jobLabel==="function"){
+      arr.forEach(function(j){ lwTrack("apply_click", jobLabel(j)); });
+    }
     pendingApplyJobIds = LW.normalizeJobIds(arr.map(function(j){ return j.id; }));
     $("#suSuccess").style.display="none"; $("#suForm").style.display="";
     /* clear every field so a returning visitor (or a second person on the same device)
@@ -8044,7 +8080,8 @@
         document.querySelectorAll("#page-tools .tool-panel").forEach(function(x){ x.hidden = true; });
         document.querySelectorAll("#page-tools [data-tool-open]").forEach(function(b){ b.setAttribute("aria-expanded","false"); });
         if (p){ p.hidden = !show; open.setAttribute("aria-expanded", show?"true":"false");
-          if (show){ (id==="tool-takehome" ? renderTakeHome : renderHsp)(); p.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); } }
+          if (show){ (id==="tool-takehome" ? renderTakeHome : renderHsp)(); p.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+            if (typeof lwTrack==="function") lwTrack("tool_use", open.getAttribute("data-tool-open")); } }
         return;
       }
       var close = e.target.closest("[data-tool-close]");
