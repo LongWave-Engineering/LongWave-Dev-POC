@@ -23,3 +23,15 @@
   #page-home .h-rc-drop small{color:var(--slate);font-size:.82rem;}
   #page-home .h-rc-btn{width:100%;}
   #page-home .h-rc-legal{font-size:.78rem;color:var(--slate);margin:0;text-align:center;}
+
+  /* phones: collapse to a single column (copy, then the upload card). This rule MUST live here,
+     after the base grid above, because home-cta.css is concatenated after home.css: an equal-
+     specificity collapse placed in home.css loses the cascade and the band stays two-up (the
+     one-word-per-line break Koga reported 2026-12-08). Padding also tightens for a 375px screen. */
+  @media (max-width:760px){
+    #page-home .h-resume{grid-template-columns:minmax(0,1fr);margin-block:28px;}
+    #page-home .h-rc-copy{padding:30px 22px 26px;}
+    #page-home .h-rc-copy h2{font-size:clamp(26px,7vw,34px);}
+    #page-home .h-rc-copy>p{font-size:.97rem;margin:12px 0 20px;}
+    #page-home .h-rc-cta{padding:22px 22px 28px;}
+  }
