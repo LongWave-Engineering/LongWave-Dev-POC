@@ -476,19 +476,28 @@
      stay multi-column and overflow a narrow screen. */
   @media (max-width:760px){
     #page-home .h-joblist{grid-template-columns:minmax(0,1fr);}
-    #page-home .h-resume{grid-template-columns:minmax(0,1fr);}
-    #page-home .h-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    /* .h-resume collapse lives in home-cta.css (same file as its base grid) so source order wins. */
+    #page-home .h-resource-grid{grid-template-columns:minmax(0,1fr);}
 
-    /* FV on phones: image as a top band, copy stacked below on solid navy (per fv-2612 mock_sp). */
+    /* FV on phones: Fuji+mascot as a top band fading into solid navy, copy stacked cleanly below.
+       Rebuilt 2026-12-08: the old -120px overlap collided the count with the mascot and the
+       count+label wrapped badly (orphaned 件); now a gentle overlap and a baseline stat phrase. */
     #page-home .fv{display:block;min-height:0;}
-    #page-home .fv-art{position:relative;height:430px;z-index:0;
-      background:#050d20 var(--hero-fuji) 72% top/auto 470px no-repeat;}
-    #page-home .fv-art::after{background:linear-gradient(180deg,rgba(5,13,32,0) 42%,#050d20 100%);}
-    #page-home .fv-in{margin-top:-120px;padding:0 20px 30px;}
+    #page-home .fv-art{position:relative;height:360px;z-index:0;
+      background:#050d20 var(--hero-fuji) 66% top/auto 430px no-repeat;}
+    #page-home .fv-art::after{background:linear-gradient(180deg,rgba(5,13,32,0) 36%,rgba(5,13,32,.74) 70%,#050d20 100%);}
+    /* centred stack on phones: copy reads up the middle under the mascot (per Koga feedback 2026-12-08). */
+    #page-home .fv-in{margin-top:-56px;padding:0 20px 32px;text-align:center;}
     #page-home .fv .fv-in>*{max-width:none;}
-    #page-home .fv-big{margin-top:10px;}
+    #page-home .fv-kicker{justify-content:center;}
+    /* count reads as a stat phrase: big number baseline-aligned with its caption, centred, clean wrap. */
+    #page-home .fv-big{justify-content:center;align-items:baseline;gap:2px 10px;margin:6px 0 2px;line-height:1.08;}
+    #page-home .fv-big .fv-count{font-size:clamp(60px,18vw,82px);}
+    #page-home .fv-big small{font-size:1.08rem;}
+    #page-home .fv-h1{font-size:clamp(26px,7vw,33px);line-height:1.12;margin-top:12px;}
+    #page-home .fv-note{text-align:center;margin-left:auto;margin-right:auto;}
     /* search collapses: 3-up JP level on a white card, then a full-width gold CTA; skill field drops. */
-    #page-home .fv-search{flex-direction:column;background:transparent;box-shadow:none;padding:0;gap:8px;border-radius:0;max-width:none;}
+    #page-home .fv-search{flex-direction:column;background:transparent;box-shadow:none;padding:0;gap:8px;border-radius:0;max-width:none;margin:22px 0 18px;}
     #page-home .fv-lv{width:100%;background:#fff;border-radius:14px;padding:6px;gap:4px;}
     #page-home .fv-lv label{flex:1;}
     #page-home .fv-lv span{width:100%;padding:12px 6px;}
@@ -496,6 +505,7 @@
     #page-home .fv-go{width:100%;min-height:54px;border-radius:14px;font-size:1.06rem;}
     /* checks + trust line are PC-only; footnote stays (the #1 claim must keep its basis on screen). */
     #page-home .fv-checks,#page-home .fv-stats{display:none;}
+    #page-home .fv-note{margin-top:14px;}
   }
 /* features/jobs/jobs.css — redesign v3 "h-hero": flat, editorial jobs board, rebuilt as a
    LinkedIn-style TWO-PANE workspace. A sticky top filter bar + a full-height split: a
@@ -1034,6 +1044,18 @@
   #page-home .h-rc-drop small{color:var(--slate);font-size:.82rem;}
   #page-home .h-rc-btn{width:100%;}
   #page-home .h-rc-legal{font-size:.78rem;color:var(--slate);margin:0;text-align:center;}
+
+  /* phones: collapse to a single column (copy, then the upload card). This rule MUST live here,
+     after the base grid above, because home-cta.css is concatenated after home.css: an equal-
+     specificity collapse placed in home.css loses the cascade and the band stays two-up (the
+     one-word-per-line break Koga reported 2026-12-08). Padding also tightens for a 375px screen. */
+  @media (max-width:760px){
+    #page-home .h-resume{grid-template-columns:minmax(0,1fr);margin-block:28px;}
+    #page-home .h-rc-copy{padding:30px 22px 26px;}
+    #page-home .h-rc-copy h2{font-size:clamp(26px,7vw,34px);}
+    #page-home .h-rc-copy>p{font-size:.97rem;margin:12px 0 20px;}
+    #page-home .h-rc-cta{padding:22px 22px 28px;}
+  }
 /* features/footer/footer.css: redesign v3 "h-hero". The flat, light footer ported from the
    h-hero mockup. GLOBAL chrome. A quiet paper panel closed off by a hairline: the editorial
    counterweight to the deep-navy header. The mockup rhythm is a full-width brand block on top
