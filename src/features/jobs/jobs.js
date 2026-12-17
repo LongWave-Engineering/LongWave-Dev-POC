@@ -198,7 +198,9 @@
       var rem=jobShown.length-jobRendered;
       var b=el("button","btn btn--ghost jobs-more", esc(t("jobs_more").replace("{n}", Math.min(JOB_BATCH,rem))));
       b.id="jobsMore"; b.type="button";
-      b.addEventListener("click", function(){ appendJobBatch(false); });
+      /* "Show more" paging: a signal that the list itself held attention past the first
+         batch (GA4-only; the admin counter does not track it). */
+      b.addEventListener("click", function(){ if(typeof lwTrack==="function") lwTrack("pagination", "jobs more", { shown: jobRendered }); appendJobBatch(false); });
       jobGrid.appendChild(b);
     }
   }
@@ -209,8 +211,23 @@
     var n=(f.q?1:0)+(f.jp||[]).length+(f.remote||[]).length+(f.spec||[]).length+(f.loc||[]).length+(f.stack||[]).length;
     if(n>0){ b.textContent=n; b.hidden=false; } else { b.hidden=true; }
   }
+  /* filter use (GA4-only): fire when the FACET selection changes (the five dropdowns),
+     not on every search keystroke or language toggle, so GA shows which filters people
+     reach for. Compares a signature of the facet arrays; a search-box change or a Clear
+     does not fire it. The label is the facet CATEGORIES in use, never the chosen values,
+     so it stays low-cardinality and carries nothing personal. */
+  var _lastFacetSig="";
+  function facetSig(f){ return ["jp","remote","spec","loc","stack"].map(function(k){ return (f[k]||[]).slice().sort().join(","); }).join("|"); }
+  function trackFilterChange(f){
+    var sig=facetSig(f);
+    if(sig===_lastFacetSig) return;
+    _lastFacetSig=sig;
+    var active=["jp","remote","spec","loc","stack"].filter(function(k){ return (f[k]||[]).length; });
+    if(active.length && typeof lwTrack==="function") lwTrack("filter_change", active.join(" "), { facets: active.length });
+  }
   function renderJobs(animate){
     var f=getFilters();
+    trackFilterChange(f);
     updateFilterBadge(f);
     var doAnimate=animate===true;   /* only play the card entrance on a fresh view (Saved / toggle), not on every filter keystroke */
     updateApplyNotice();   /* keep the "you've used all 10" banner in sync on every render */
@@ -258,7 +275,7 @@
   function selectJob(job, opts){
     opts=opts||{};
     selectedJob=job;
-    if(opts.user && typeof lwTrack==="function") lwTrack("job_open", jobLabel(job));
+    if(opts.user && typeof lwTrack==="function") lwTrack("job_open", jobLabel(job), { job_id: (job && job.id!=null) ? String(job.id) : undefined });
     highlightSelectedRow();
     renderSelectedDetail(job);
     if(typeof hydrateJob==="function") hydrateJob(job);

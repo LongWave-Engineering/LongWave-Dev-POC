@@ -10,6 +10,7 @@
   bindLocWarn("#suLoc","#suLocWarn","#suSubmit");
   var pendingApplyJobs=[];     /* the roles (objects) the signup will apply to (empty = plain signup) */
   var pendingApplyJobIds=[];   /* their DB ids, for the backend (jobs may lack one offline) */
+  var suSubmitting=false;      /* in-flight guard: a double-click or Enter key-repeat must not re-enter submitSignup during the async resume read and double-fire apply_submit / double-POST the application */
   /* `preset` is accepted (call sites still pass "job") but ignored — the signup is always a candidate.
      `jobs` is an array of job OBJECTS (so we can mark them against the cap even without a DB id). */
   function openSignup(preset, jobs){
@@ -21,7 +22,7 @@
     /* one apply_click per role being applied to (first-party + GA4) — the admin
        Dashboard ranks roles by apply intent. No-op when no roles are carried. */
     if(arr.length && typeof lwTrack==="function" && typeof jobLabel==="function"){
-      arr.forEach(function(j){ lwTrack("apply_click", jobLabel(j)); });
+      arr.forEach(function(j){ lwTrack("apply_click", jobLabel(j), { job_id: (j && j.id!=null) ? String(j.id) : undefined }); });
     }
     pendingApplyJobIds = LW.normalizeJobIds(arr.map(function(j){ return j.id; }));
     $("#suSuccess").style.display="none"; $("#suForm").style.display="";
@@ -31,6 +32,7 @@
     if($("#suResume")){ $("#suResume").value=""; $("#suResume").setCustomValidity(""); }
     if($("#suLoc")) $("#suLoc").value=""; if($("#suLocWarn")) $("#suLocWarn").style.display="none";
     if($("#suSubmit")) $("#suSubmit").disabled=false;
+    suSubmitting=false;   /* a freshly opened form is always submittable */
     if($("#suJp")) $("#suJp").value=""; if($("#suYears")) $("#suYears").value="";
     var titleEl=$("#suTitle");
     if(titleEl) titleEl.textContent = pendingApplyJobs.length ? t("apply_title").replace("{n}",pendingApplyJobs.length) : t("su_title");
@@ -93,11 +95,19 @@
   /* Submit: when the site is SERVED, POST to /api/applications (applying to one or
      many selected jobs) or /api/leads (plain signup). Opened as a standalone file →
      no backend → just confirm. Fire-and-forget; the user always sees a success state. */
-  function submitSignup(){ readResume().then(doSubmitSignup); }
+  function submitSignup(){ if(suSubmitting) return; suSubmitting=true; readResume().then(doSubmitSignup); }
   function doSubmitSignup(resumeFile){
-    if(isAbroad("#suLoc")){ var w=$("#suLocWarn"); if(w) w.style.display=""; if($("#suSubmit")) $("#suSubmit").disabled=true; return; }
+    if(isAbroad("#suLoc")){ var w=$("#suLocWarn"); if(w) w.style.display=""; if($("#suSubmit")) $("#suSubmit").disabled=true; suSubmitting=false; return; }
     var n=pendingApplyJobs.length;
     var appliedJobs=pendingApplyJobs.slice();   /* snapshot: markAppliedJobs/clearSelection reset the live array */
+    /* apply_submit: the applicant actually submitted, as opposed to apply_click which
+       only means they opened this form. One per role, fired after the residence gate
+       (so abroad-and-blocked never counts), so the admin can compare apply intent to
+       completed applications and GA can close the job_open -> apply_click -> apply_submit
+       funnel. Counted event (first-party + GA4). */
+    if(n && typeof lwTrack==="function" && typeof jobLabel==="function"){
+      appliedJobs.forEach(function(j){ lwTrack("apply_submit", jobLabel(j), { job_id: (j && j.id!=null) ? String(j.id) : undefined }); });
+    }
     var succ=$("#suSuccess");
     if(pendingApplyJobIds.length){
       /* applying to specific roles → /api/applications; read the response so we can honour

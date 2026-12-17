@@ -61,6 +61,7 @@
   function setLang(l){
     if(l===lang) return;
     lang=l; try{ localStorage.setItem("lw_lang", l); }catch(e){}
+    if(typeof lwTrack==="function") lwTrack("lang_toggle", l);   /* EN/JA preference signal (GA4-only) */
     document.querySelectorAll(".lang button").forEach(function(b){ var on=b.getAttribute("data-lang")===lang; b.classList.toggle("active", on); b.setAttribute("aria-checked", on?"true":"false"); });
     var de=document.documentElement, main=document.getElementById("main");
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -90,6 +91,23 @@
   /* The five facet dropdowns are custom multi-selects (jobs.js) that call renderJobs
      themselves on change; only the free-text box is wired here. */
   var _fs=$("#filterSearch"); if(_fs) _fs.addEventListener("input", renderJobsDebounced);
+  /* search intent (GA4-only): fire when the visitor pauses typing, once per distinct
+     non-empty query, so GA shows what people look for (and a search that returns
+     nothing is visible as a reason a result set felt empty). The query is a public
+     search string, never personal; track.js trims it to 80 chars. */
+  var _lastSearch="";
+  var trackSearch=debounce(function(){
+    var fs=$("#filterSearch"); if(!fs) return;
+    var q=String(fs.value||"").trim();
+    if(!q || q===_lastSearch) return;
+    _lastSearch=q;
+    /* the box is free text, so redact anything that looks like contact info (an email,
+       a long digit run like a phone number) before it reaches GA, honoring the
+       anonymous-only decision. A normal role/company/skill query is untouched. */
+    var safe=q.replace(/[\w.+-]+@[\w.-]+\.\w+/g, "[email]").replace(/\d{7,}/g, "[num]");
+    if(typeof lwTrack==="function") lwTrack("search", safe);
+  }, 700);
+  if(_fs) _fs.addEventListener("input", trackSearch);
   var _clear=$("#filterClear");
   if(_clear) _clear.addEventListener("click", function(){
     if($("#filterSearch")) $("#filterSearch").value="";
@@ -141,6 +159,7 @@
   function showRoute(route){
     var next=$("#page-"+route); if(!next) return;
     currentRoute=route; setRouteMeta(route);
+    if(typeof resetScrollDepth==="function") resetScrollDepth();   /* new page: scroll snaps to top, so count depth afresh */
     /* the company profile is hash-slug driven (#/company/<slug>) — paint it from the slug
        before it fades in, so the content is there on first reveal, not a frame late */
     if(route==="company" && typeof renderCompanyDetail==="function") renderCompanyDetail();
@@ -199,6 +218,27 @@
     window.addEventListener("scroll", onScroll, {passive:true});
     onScroll();
   }
+
+  /* ---------------- scroll depth (GA4-only) ----------------
+     How far into a page visitors actually get: the "do they scroll in, or glance at
+     the top and leave" signal. Fires 25/50/75/100% once each per route visit; showRoute()
+     calls resetScrollDepth() because it snaps scroll back to the top on every route change,
+     so each page starts the count fresh. Not sent to the admin counter (it is an
+     engagement signal, read in GA). */
+  var _scrollFired={};
+  function resetScrollDepth(){ _scrollFired={}; }
+  function checkScrollDepth(){
+    if(_scrollFired[100]) return;   /* all thresholds recorded for this route: skip the layout read */
+    var de=document.documentElement, b=document.body;
+    var sh=Math.max(de.scrollHeight, b?b.scrollHeight:0);
+    var vh=window.innerHeight||de.clientHeight||0;
+    if(sh<=vh+4) return;   /* page no taller than the viewport: nothing to scroll */
+    var pct=((window.scrollY||window.pageYOffset||0)+vh)/sh*100;
+    [25,50,75,100].forEach(function(m){
+      if(pct>=m-0.5 && !_scrollFired[m]){ _scrollFired[m]=1; if(typeof lwTrack==="function") lwTrack("scroll_depth", currentRoute+" "+m+"%", { percent:m, route:currentRoute }); }
+    });
+  }
+  window.addEventListener("scroll", debounce(checkScrollDepth,200), {passive:true});
 
   /* ---------------- heading wave sizing ----------------
      The brand wave under a centred section heading should span the WIDEST line of that

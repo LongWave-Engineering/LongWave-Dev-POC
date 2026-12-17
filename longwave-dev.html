@@ -2904,13 +2904,28 @@
    anything personal. It never throws into the handler that called it: a metric is
    not worth breaking a click. Hoisted within the one shared IIFE, so every
    feature file can call it. */
-  function lwTrack(name, label){
+  /* Events the first-party counter (admin Dashboard) records. Everything else is
+     GA4-only: the richer engagement signals (search terms, scroll depth, filter use,
+     the language toggle) that would either blow the cookieless counter's cardinality
+     caps or just add noise to the operator's at-a-glance view. The server keeps the
+     authoritative allowlist (dev-platform-web server.js EV_NAMES); this mirror only
+     avoids POSTing a beacon the server would drop, so no free text (a search query)
+     ever rides the first-party beacon. */
+  var LW_COUNTED = { job_open:1, apply_click:1, apply_submit:1, tool_use:1 };
+  function lwTrack(name, label, params){
     try{
       name = String(name || "");
       label = String(label == null ? "" : label).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80);
       if(!name || !label) return;
-      if(typeof window.gtag === "function") window.gtag("event", name, { label: label });
-      if(navigator.sendBeacon) navigator.sendBeacon("/api/ev", JSON.stringify({ e: name, l: label }));
+      if(typeof window.gtag === "function"){
+        var ev = { label: label };
+        /* optional GA4 params (job_id, route, percent) ride along as event params;
+           register them as custom dimensions in GA to report on them. Values are
+           bounded and never personal: callers pass public ids and labels only. */
+        if(params){ for(var k in params){ if(Object.prototype.hasOwnProperty.call(params,k)){ var v=params[k]; if(v!=null) ev[k] = (typeof v==="number") ? v : String(v).slice(0,100); } } }
+        window.gtag("event", name, ev);
+      }
+      if(LW_COUNTED[name] && navigator.sendBeacon) navigator.sendBeacon("/api/ev", JSON.stringify({ e: name, l: label }));
     }catch(_){ /* never break the UI for a metric */ }
   }
 /* shared/logic.js — pure, framework-free domain logic (LW.*), shared by BOTH apps.
@@ -4331,7 +4346,9 @@
       var rem=jobShown.length-jobRendered;
       var b=el("button","btn btn--ghost jobs-more", esc(t("jobs_more").replace("{n}", Math.min(JOB_BATCH,rem))));
       b.id="jobsMore"; b.type="button";
-      b.addEventListener("click", function(){ appendJobBatch(false); });
+      /* "Show more" paging: a signal that the list itself held attention past the first
+         batch (GA4-only; the admin counter does not track it). */
+      b.addEventListener("click", function(){ if(typeof lwTrack==="function") lwTrack("pagination", "jobs more", { shown: jobRendered }); appendJobBatch(false); });
       jobGrid.appendChild(b);
     }
   }
@@ -4342,8 +4359,23 @@
     var n=(f.q?1:0)+(f.jp||[]).length+(f.remote||[]).length+(f.spec||[]).length+(f.loc||[]).length+(f.stack||[]).length;
     if(n>0){ b.textContent=n; b.hidden=false; } else { b.hidden=true; }
   }
+  /* filter use (GA4-only): fire when the FACET selection changes (the five dropdowns),
+     not on every search keystroke or language toggle, so GA shows which filters people
+     reach for. Compares a signature of the facet arrays; a search-box change or a Clear
+     does not fire it. The label is the facet CATEGORIES in use, never the chosen values,
+     so it stays low-cardinality and carries nothing personal. */
+  var _lastFacetSig="";
+  function facetSig(f){ return ["jp","remote","spec","loc","stack"].map(function(k){ return (f[k]||[]).slice().sort().join(","); }).join("|"); }
+  function trackFilterChange(f){
+    var sig=facetSig(f);
+    if(sig===_lastFacetSig) return;
+    _lastFacetSig=sig;
+    var active=["jp","remote","spec","loc","stack"].filter(function(k){ return (f[k]||[]).length; });
+    if(active.length && typeof lwTrack==="function") lwTrack("filter_change", active.join(" "), { facets: active.length });
+  }
   function renderJobs(animate){
     var f=getFilters();
+    trackFilterChange(f);
     updateFilterBadge(f);
     var doAnimate=animate===true;   /* only play the card entrance on a fresh view (Saved / toggle), not on every filter keystroke */
     updateApplyNotice();   /* keep the "you've used all 10" banner in sync on every render */
@@ -4391,7 +4423,7 @@
   function selectJob(job, opts){
     opts=opts||{};
     selectedJob=job;
-    if(opts.user && typeof lwTrack==="function") lwTrack("job_open", jobLabel(job));
+    if(opts.user && typeof lwTrack==="function") lwTrack("job_open", jobLabel(job), { job_id: (job && job.id!=null) ? String(job.id) : undefined });
     highlightSelectedRow();
     renderSelectedDetail(job);
     if(typeof hydrateJob==="function") hydrateJob(job);
@@ -6997,6 +7029,7 @@
   bindLocWarn("#suLoc","#suLocWarn","#suSubmit");
   var pendingApplyJobs=[];     /* the roles (objects) the signup will apply to (empty = plain signup) */
   var pendingApplyJobIds=[];   /* their DB ids, for the backend (jobs may lack one offline) */
+  var suSubmitting=false;      /* in-flight guard: a double-click or Enter key-repeat must not re-enter submitSignup during the async resume read and double-fire apply_submit / double-POST the application */
   /* `preset` is accepted (call sites still pass "job") but ignored — the signup is always a candidate.
      `jobs` is an array of job OBJECTS (so we can mark them against the cap even without a DB id). */
   function openSignup(preset, jobs){
@@ -7008,7 +7041,7 @@
     /* one apply_click per role being applied to (first-party + GA4) — the admin
        Dashboard ranks roles by apply intent. No-op when no roles are carried. */
     if(arr.length && typeof lwTrack==="function" && typeof jobLabel==="function"){
-      arr.forEach(function(j){ lwTrack("apply_click", jobLabel(j)); });
+      arr.forEach(function(j){ lwTrack("apply_click", jobLabel(j), { job_id: (j && j.id!=null) ? String(j.id) : undefined }); });
     }
     pendingApplyJobIds = LW.normalizeJobIds(arr.map(function(j){ return j.id; }));
     $("#suSuccess").style.display="none"; $("#suForm").style.display="";
@@ -7018,6 +7051,7 @@
     if($("#suResume")){ $("#suResume").value=""; $("#suResume").setCustomValidity(""); }
     if($("#suLoc")) $("#suLoc").value=""; if($("#suLocWarn")) $("#suLocWarn").style.display="none";
     if($("#suSubmit")) $("#suSubmit").disabled=false;
+    suSubmitting=false;   /* a freshly opened form is always submittable */
     if($("#suJp")) $("#suJp").value=""; if($("#suYears")) $("#suYears").value="";
     var titleEl=$("#suTitle");
     if(titleEl) titleEl.textContent = pendingApplyJobs.length ? t("apply_title").replace("{n}",pendingApplyJobs.length) : t("su_title");
@@ -7080,11 +7114,19 @@
   /* Submit: when the site is SERVED, POST to /api/applications (applying to one or
      many selected jobs) or /api/leads (plain signup). Opened as a standalone file →
      no backend → just confirm. Fire-and-forget; the user always sees a success state. */
-  function submitSignup(){ readResume().then(doSubmitSignup); }
+  function submitSignup(){ if(suSubmitting) return; suSubmitting=true; readResume().then(doSubmitSignup); }
   function doSubmitSignup(resumeFile){
-    if(isAbroad("#suLoc")){ var w=$("#suLocWarn"); if(w) w.style.display=""; if($("#suSubmit")) $("#suSubmit").disabled=true; return; }
+    if(isAbroad("#suLoc")){ var w=$("#suLocWarn"); if(w) w.style.display=""; if($("#suSubmit")) $("#suSubmit").disabled=true; suSubmitting=false; return; }
     var n=pendingApplyJobs.length;
     var appliedJobs=pendingApplyJobs.slice();   /* snapshot: markAppliedJobs/clearSelection reset the live array */
+    /* apply_submit: the applicant actually submitted, as opposed to apply_click which
+       only means they opened this form. One per role, fired after the residence gate
+       (so abroad-and-blocked never counts), so the admin can compare apply intent to
+       completed applications and GA can close the job_open -> apply_click -> apply_submit
+       funnel. Counted event (first-party + GA4). */
+    if(n && typeof lwTrack==="function" && typeof jobLabel==="function"){
+      appliedJobs.forEach(function(j){ lwTrack("apply_submit", jobLabel(j), { job_id: (j && j.id!=null) ? String(j.id) : undefined }); });
+    }
     var succ=$("#suSuccess");
     if(pendingApplyJobIds.length){
       /* applying to specific roles → /api/applications; read the response so we can honour
@@ -7332,6 +7374,7 @@
   function setLang(l){
     if(l===lang) return;
     lang=l; try{ localStorage.setItem("lw_lang", l); }catch(e){}
+    if(typeof lwTrack==="function") lwTrack("lang_toggle", l);   /* EN/JA preference signal (GA4-only) */
     document.querySelectorAll(".lang button").forEach(function(b){ var on=b.getAttribute("data-lang")===lang; b.classList.toggle("active", on); b.setAttribute("aria-checked", on?"true":"false"); });
     var de=document.documentElement, main=document.getElementById("main");
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7361,6 +7404,23 @@
   /* The five facet dropdowns are custom multi-selects (jobs.js) that call renderJobs
      themselves on change; only the free-text box is wired here. */
   var _fs=$("#filterSearch"); if(_fs) _fs.addEventListener("input", renderJobsDebounced);
+  /* search intent (GA4-only): fire when the visitor pauses typing, once per distinct
+     non-empty query, so GA shows what people look for (and a search that returns
+     nothing is visible as a reason a result set felt empty). The query is a public
+     search string, never personal; track.js trims it to 80 chars. */
+  var _lastSearch="";
+  var trackSearch=debounce(function(){
+    var fs=$("#filterSearch"); if(!fs) return;
+    var q=String(fs.value||"").trim();
+    if(!q || q===_lastSearch) return;
+    _lastSearch=q;
+    /* the box is free text, so redact anything that looks like contact info (an email,
+       a long digit run like a phone number) before it reaches GA, honoring the
+       anonymous-only decision. A normal role/company/skill query is untouched. */
+    var safe=q.replace(/[\w.+-]+@[\w.-]+\.\w+/g, "[email]").replace(/\d{7,}/g, "[num]");
+    if(typeof lwTrack==="function") lwTrack("search", safe);
+  }, 700);
+  if(_fs) _fs.addEventListener("input", trackSearch);
   var _clear=$("#filterClear");
   if(_clear) _clear.addEventListener("click", function(){
     if($("#filterSearch")) $("#filterSearch").value="";
@@ -7412,6 +7472,7 @@
   function showRoute(route){
     var next=$("#page-"+route); if(!next) return;
     currentRoute=route; setRouteMeta(route);
+    if(typeof resetScrollDepth==="function") resetScrollDepth();   /* new page: scroll snaps to top, so count depth afresh */
     /* the company profile is hash-slug driven (#/company/<slug>) — paint it from the slug
        before it fades in, so the content is there on first reveal, not a frame late */
     if(route==="company" && typeof renderCompanyDetail==="function") renderCompanyDetail();
@@ -7470,6 +7531,27 @@
     window.addEventListener("scroll", onScroll, {passive:true});
     onScroll();
   }
+
+  /* ---------------- scroll depth (GA4-only) ----------------
+     How far into a page visitors actually get: the "do they scroll in, or glance at
+     the top and leave" signal. Fires 25/50/75/100% once each per route visit; showRoute()
+     calls resetScrollDepth() because it snaps scroll back to the top on every route change,
+     so each page starts the count fresh. Not sent to the admin counter (it is an
+     engagement signal, read in GA). */
+  var _scrollFired={};
+  function resetScrollDepth(){ _scrollFired={}; }
+  function checkScrollDepth(){
+    if(_scrollFired[100]) return;   /* all thresholds recorded for this route: skip the layout read */
+    var de=document.documentElement, b=document.body;
+    var sh=Math.max(de.scrollHeight, b?b.scrollHeight:0);
+    var vh=window.innerHeight||de.clientHeight||0;
+    if(sh<=vh+4) return;   /* page no taller than the viewport: nothing to scroll */
+    var pct=((window.scrollY||window.pageYOffset||0)+vh)/sh*100;
+    [25,50,75,100].forEach(function(m){
+      if(pct>=m-0.5 && !_scrollFired[m]){ _scrollFired[m]=1; if(typeof lwTrack==="function") lwTrack("scroll_depth", currentRoute+" "+m+"%", { percent:m, route:currentRoute }); }
+    });
+  }
+  window.addEventListener("scroll", debounce(checkScrollDepth,200), {passive:true});
 
   /* ---------------- heading wave sizing ----------------
      The brand wave under a centred section heading should span the WIDEST line of that
