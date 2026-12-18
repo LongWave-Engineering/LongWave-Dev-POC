@@ -1,22 +1,26 @@
-# LongWave Dev — Architecture
+# LongWave Dev, Architecture
 
-This document describes **(1) the architecture as it exists today** — a static,
-single-file public site (this repo) plus a zero-dependency backend + admin console
-(the private **LongWave-Dev-Admin** repo) — and **(2) a proposed target architecture**
-for a production build. Diagrams are [Mermaid](https://mermaid.js.org/)
-and render natively on GitHub.
+This document describes **(1) the architecture as it exists today** (the SPA source in
+this repo, served live through the **dev-platform-web** proxy over the dev-platform
+backend), and **(2) a proposed target architecture** for a further-productionized build.
+Diagrams are [Mermaid](https://mermaid.js.org/) and render natively on GitHub.
 
-> **Status legend** — 🟢 exists today · 🟠 proposed (not built yet).
+> **Live delivery in one line:** this repo builds the single-file SPA; the **dev-platform-web**
+> proxy serves it at **tokyo-samurai-dev.jp** (on Render), vendoring this repo as the
+> `upstream/poc` submodule and owning `/api` (proxied to the dev-platform backend). Manatal
+> is a third-party ATS/CRM reached outbound from the backend, not a LongWave repo.
+
+> **Status legend:** 🟢 exists today · 🟠 proposed (not built yet).
 
 ---
 
 ## 1. Current architecture (POC) 🟢
 
-The POC is a **single, self-contained `longwave-dev.html`** — all CSS, JS, web fonts
-and a curated demo data set are inlined, so it runs by double-clicking the file (and
-on GitHub Pages) with **no server required**. When the site is served by the backend
-(see [§1b](#1b-backend-as-built-)), it progressively hydrates live jobs/articles
-from `/api` instead.
+The POC is a **single, self-contained `longwave-dev.html`**: all CSS, JS, web fonts
+and a curated demo data set are inlined, so it runs by double-clicking the file
+(offline, with **no server required**). When the site is served by the proxy
+(see [§1b](#1b-backend-behind-the-proxy-)), it progressively hydrates live
+jobs/articles/partners from `/api` instead.
 
 ```mermaid
 flowchart LR
@@ -34,7 +38,7 @@ flowchart LR
     data --> build
     build --> bundle --> browser
 
-    subgraph ci["CI/CD — GitHub Actions"]
+    subgraph ci["CI/CD (GitHub Actions)"]
         test["node --test<br/>(unit + data tests)"]
         pkg["package → artifact"]
         rel["tag → GitHub Release"]
@@ -50,104 +54,110 @@ flowchart LR
 | --- | --- |
 | **UI** | Vanilla HTML/CSS/JS, no framework. One IIFE assembled from `src/` parts by `build.sh`. |
 | **Routing** | Client-side hash router (`#/jobs`, `#/companies`, …) in `core/app.js`. |
-| **i18n** | `core/i18n.js` — EN/JA dictionaries + `t()`; language toggled in the client. |
-| **Domain logic** | `shared/logic.js` (`LW.*`, the `@longwave/logic` package) — pure functions: specialty classification, address→prefecture, salary parsing, filter predicate, age calc. **No DOM, no state.** |
-| **Data** | The curated demo set in `core/data.js` is **embedded at build time** (offline / Pages). Served by the backend, the site hydrates live data from `/api` (progressive enhancement in `core/app.js`). |
-| **Forms** | The CV/rirekisho builder is **client-only** (generated + printed in-browser — no data leaves the page). Sign-up / inquiry forms POST to `/api/leads` when a backend is present; the static Pages build honestly says there's no backend instead of faking success. |
-| **Tests** | `test/` via Node's built-in `node:test` — unit tests for `LW.*`, EN/JA i18n parity, and guardrail invariants on the shipped bundle. Zero dependencies. |
-| **CI/CD** | `.github/workflows/ci.yml` (test + bundle-freshness gate + artifact) and `release.yml` (tag → Release). |
-| **Delivery** | Built HTML ships as a CI **artifact** (per push) and a **Release asset** (per tag); the repo's root `index.html` redirects to it, served on **GitHub Pages**. |
+| **i18n** | `core/i18n.js`: EN/JA dictionaries + `t()`; language toggled in the client. |
+| **Domain logic** | `shared/logic.js` (`LW.*`, the `@longwave/logic` package) with pure functions: specialty classification, address→prefecture, salary parsing, filter predicate, age calc. **No DOM, no state.** |
+| **Data** | The curated demo set in `core/data.js` is **embedded at build time** (so the standalone/offline file still works). Served by the proxy, the site hydrates live data from `/api` (progressive enhancement in `core/app.js`). |
+| **Forms** | The CV/rirekisho builder is **client-only** (generated and printed in-browser; no data leaves the page). Sign-up / inquiry / application forms POST to `/api/leads` and `/api/applications` when served by the proxy (which captures leads capture-first before forwarding); opened as a static/offline file it honestly reports there is no backend instead of faking success. |
+| **Tests** | `test/` via Node's built-in `node:test`: unit tests for `LW.*`, EN/JA i18n parity, and guardrail invariants on the shipped bundle. Zero dependencies. |
+| **CI/CD** | `.github/workflows/ci.yml` (test + bundle-freshness gate + artifact) and `release.yml` (tag to Release). |
+| **Delivery** | The built bundle ships as a CI **artifact** (per push) and a **Release asset** (per tag) for standalone/offline use. The **live site** is served by the **dev-platform-web** proxy at **tokyo-samurai-dev.jp** (on Render), which vendors this repo as the `upstream/poc` submodule and proxies `/api` to the backend. A POC change goes live by bumping that submodule in the proxy; Render then auto-deploys the proxy's `main`. |
 
 ### Current data flow 🟢
 
 ```mermaid
 flowchart LR
-    demo["src/core/data.js<br/>(curated demo set)"] -->|build time| bundle["longwave-dev.html"]
-    bundle -->|"open file / GitHub Pages"| user["User"]
-    api["backend /api<br/>(LongWave-Dev-Admin)"] -.->|"hydrates live data when<br/>the backend serves the site"| user
-    user -.->|"sign up (when /api present)"| api
+    demo["src/core/data.js<br/>(curated demo set)"] -->|build time| bundle["longwave-dev.html<br/>(vendored as upstream/poc)"]
+    bundle -->|"open file (offline)"| user["User"]
+    proxy["dev-platform-web (proxy)<br/>serves tokyo-samurai-dev.jp"] -->|"serves the SPA + proxies /api"| user
+    backend["dev-platform backend<br/>/api"] -.->|"live jobs / companies / partners / articles"| proxy
+    user -.->|"sign up / apply (POST /api/leads, /api/applications)"| proxy
+    proxy -.->|"forwards (capture-first)"| backend
+    backend -.->|"push leads (outbound)"| manatal["Manatal<br/>(third-party CRM)"]
 ```
 
 **Key trait:** the shipped file is static and self-contained; live listings and lead
-capture exist when the backend serves it. Refreshing the *embedded* demo set means
-rebuild + redeploy; live data refreshes via the backend's ATS sync (§1b).
+capture exist when the proxy serves it. Refreshing the *embedded* demo set means a
+rebuild plus a submodule bump; live data refreshes via the backend's ATS sync (§1b).
 
 ---
 
-## 1b. Backend (as built) 🟢
+## 1b. Backend behind the proxy 🟢
 
-A **runnable, zero-dependency** backend now lives in the **private LongWave-Dev-Admin
-repo** (`backend/`), next to the admin SPA that drives it: Node built-ins only —
-`node:http` (server), `node:sqlite` (`DatabaseSync`), global `fetch` (ATS/Manatal).
-It serves a JSON API (and, opt-in via `$LW_SITE_FILE`, this repo's built public site),
-and it **vendors a byte-identical copy of this repo's `shared/logic.js`** so the backend
+The live site is served by the **dev-platform-web** proxy, which owns `/api` and proxies it
+to the **dev-platform backend** (its own repo). The proxy fronts the backend: it serves this
+repo's SPA, answers its own `/healthz` liveness, counts traffic first-party, serves the admin
+console at `/admin`, and captures every lead durably (capture-first) before forwarding, so a
+cold-starting backend never drops a submission. The backend serves the JSON API, runs the ATS
+sync, and pushes leads outbound to **Manatal** (a third-party ATS/CRM SaaS, not a LongWave
+repo). It **vendors a byte-identical copy of this repo's `shared/logic.js`** (auto-synced) so it
 classifies jobs identically to the frontend by construction.
 
 ```mermaid
 flowchart TB
-    subgraph clients["Clients"]
-        site["Public site<br/>(longwave-dev.html)"]
-        admin["Admin SPA<br/>(same repo · CORS · Bearer token)"]
+    subgraph clients["Clients (served by the proxy)"]
+        site["Public site<br/>(SPA from this repo, vendored)"]
+        admin["Admin console<br/>(at /admin, Bearer token)"]
     end
-    subgraph be["LongWave-Dev-Admin · backend/ (node:http, zero deps)"]
-        server["server.js<br/>static + route /api"]
-        api["api.js<br/>JSON router · auth guard · CORS"]
-        models["models.js<br/>data access + normalization"]
-        logic["logic.js → src/shared/logic.cjs<br/>(vendored copy of shared/logic.js)"]
-        importer["import.js<br/>CSV/JSON bulk import"]
-        manatal["manatal.js<br/>CRM push + CSV export"]
-        subgraph ats["ats/ (adapter registry + runSync)"]
+    proxy["dev-platform-web (proxy)<br/>tokyo-samurai-dev.jp · /healthz · capture-first leads"]
+    subgraph be["dev-platform backend (its own repo)"]
+        api["API router<br/>JSON · auth guard · CORS"]
+        models["data access<br/>+ normalization"]
+        logic["vendored shared/logic.js<br/>(byte-identical copy, auto-synced)"]
+        importer["bulk import<br/>CSV/JSON (incl. PDF JD)"]
+        subgraph ats["ATS adapters + runSync"]
             live["greenhouse · lever<br/>(live public APIs)"]
             scrape["generic (schema.org JSON-LD)<br/>+ delegators: herp/talentio/<br/>jobcan/persona/randstad/axol/wantedly"]
-            hrmos["hrmos (demo / token)"]
         end
-        db[("SQLite<br/>jobs · companies · articles ·<br/>ats_sources · leads · sync_runs")]
-        worker["worker.js<br/>scheduled sync (weekly)"]
+        db[("datastore<br/>jobs · companies · partners · articles ·<br/>leads · applications · sync_runs")]
+        worker["sync worker<br/>(scheduled per source)"]
     end
+    manatal["Manatal<br/>(third-party ATS/CRM SaaS)"]
     extats["External ATS boards"]
 
-    site -->|"GET /api/jobs,featured,articles · POST /api/leads"| api
-    admin -->|"CRUD · PUT /featured · POST /sources/:id/sync · import · leads→Manatal"| api
-    server --> api --> models --> db
+    site -->|"GET /api/jobs,companies,partners,testimonials,articles,media<br/>POST /api/leads,applications,ev"| proxy
+    admin -->|"CRUD · toggle partner 'featured' · trigger sync · import"| proxy
+    proxy -->|"proxies /api"| api
+    api --> models --> db
     api --> importer --> models
-    api --> manatal
     api --> ats
     worker --> ats
     ats -->|fetch| extats
     ats --> models
     models --> logic
     importer --> logic
+    api -->|"push leads (outbound)"| manatal
 ```
 
-| Concern | As built 🟢 |
+| Concern | As served today 🟢 |
 | --- | --- |
-| **Server** | `server.js` — `node:http`; serves `/api` (+ the built public site at `/` when `$LW_SITE_FILE` points at one). The admin SPA lives at the same repo's root and calls the API over CORS. |
-| **API** | `api.js` — public reads (`jobs/featured/articles`, `POST /leads`); everything else behind `Bearer ADMIN_TOKEN`. Malformed JSON → 400, empty leads → 400, hidden jobs never leak to anon. |
-| **Data access** | `models.js` — upsert/list jobs, companies, articles, featured (gap-free ranks); normalizes spec/location through shared `LW`. SQLite via `db.js`. |
-| **ATS** | `ats/` registry + `runSync`. Greenhouse/Lever pull live public JSON; others scrape schema.org `JobPosting` via `generic.js` (thin per-provider delegators share one `_delegate.js` factory). |
-| **Import** | `import.js` — CSV/JSON portal exports, column-aliased (incl. Japanese), classified, deduped on `(source, source_ref)` namespaced per company. |
-| **CRM** | `manatal.js` — push leads to Manatal (gated by `MANATAL_API_KEY`) or export CSV (formula-injection-safe). |
-| **Scheduler** | `worker.js` — weekly per-source sync (`--once` for cron). |
-| **Tests** | `backend/test/` (in LongWave-Dev-Admin) via `node:test` — models, import, manatal branches, ATS detect/parse, the HTTP layer (routing/auth/validation), and the OpenAPI contract sync. |
+| **Proxy** | **dev-platform-web** serves `tokyo-samurai-dev.jp` (Render), vendoring this repo as `upstream/poc`. It serves the SPA and the `/admin` console, answers `/healthz`, counts traffic first-party, and proxies `/api` to the backend (capture-first for lead writes). |
+| **API** | Public reads: `GET /api/jobs`, `/api/jobs/:id`, `/api/companies`, `/api/partners`, `/api/testimonials`, `/api/articles`, `/api/media/:id`, `/api/health` (liveness). Public writes: `POST /api/leads`, `/api/applications`, `/api/ev`. Everything else is behind `Bearer ADMIN_TOKEN`. Malformed JSON gives 400, empty leads give 400, hidden jobs never leak to anon. There is no `/api/featured`: "featured" is a boolean on `/api/partners` rows. |
+| **Data access** | Persists jobs, companies, partners, testimonials, articles, media, leads and applications; normalizes spec/location through the shared `LW` logic. The datastore and migration specifics live in the backend repo. |
+| **ATS** | An adapter registry plus `runSync`. Greenhouse/Lever pull live public JSON; other sources scrape schema.org `JobPosting` via a shared generic parser (thin per-provider delegators). |
+| **Import** | CSV/JSON portal exports (and PDF JD import), column-aliased (incl. Japanese), classified, deduped on `(source, source_ref)` namespaced per company. |
+| **CRM** | **Manatal** is a third-party ATS/CRM SaaS reached as an outbound integration from the backend: push leads (gated by `MANATAL_API_KEY`) or export CSV (formula-injection-safe). It is not a LongWave repo. |
+| **Scheduler** | A scheduled per-source sync worker keeps live listings fresh. |
+| **Tests** | The backend repo's own `node:test` suite covers models, import, Manatal branches, ATS detect/parse, the HTTP layer (routing/auth/validation), and the OpenAPI contract. |
 
 ### What's still 🟠 (productionizing)
 
-SQLite → **Postgres**; single shared token → **real auth**; add **resume file storage**
-and a migrations framework; move the best-effort per-IP rate limiter to the edge/CDN; wire
-the **live HERP/HRMOS/Talentio APIs** (the agency portals currently come in via the
-bulk-import path). The diagrams in §2 are the target this is growing toward.
+Harden auth beyond the single shared admin token; formalize migrations and resume/file
+storage; move the best-effort per-IP rate limiter to the edge/CDN; wire the remaining live
+agency-portal APIs (some still arrive via the bulk-import path); and publish
+`@longwave/logic` as a real cross-repo package so the vendored copy is replaced by a
+dependency. The diagrams in §2 are the target this is growing toward.
 
-> **Backend deep-dive:** the backend's own service architecture — the API contract
-> (`docs/openapi.yaml`), Next.js integration patterns (ISR, BFF, revalidation), CORS
-> allowlist, and the phased readiness plan — lives in the **LongWave-Dev-Admin repo**
-> (`docs/BACKEND-ARCHITECTURE.md`), next to the code it describes.
+> **Deep-dive:** the proxy and backend each document their own internals in their own repos
+> (the API contract in the backend's `openapi.yaml`, the proxy's adapter, CORS allowlist,
+> traffic counter and admin relay, and the phased readiness plan), next to the code they
+> describe. This file covers only the boundary and how this repo plugs into it.
 
 ---
 
 ## 2. Target architecture (production) 🟠
 
 Goal: **live listings**, **real sign-up/lead capture**, and an **admin path to
-curate** roles — without throwing away what works (the pure domain logic and the
+curate** roles, without throwing away what works (the pure domain logic and the
 clean component split are reused).
 
 ```mermaid
@@ -193,11 +203,11 @@ flowchart TB
 | **HRMOS refresh** | Manual sync + rebuild | **Sync Worker** on a schedule (e.g. hourly) writes to the DB; no rebuild needed |
 | **Filtering/search** | All client-side over 593 embedded rows | Server-side (indexed) for scale; client keeps the instant-filter UX for the current page |
 | **Sign-ups** | Client-only success state | **Leads API** persists the lead + resume to storage and notifies recruiters |
-| **CV builder** | Client-only (stays!) | Unchanged — keep PII in the browser; only submit if the user opts in |
+| **CV builder** | Client-only (stays!) | Unchanged: keep PII in the browser; only submit if the user opts in |
 | **Hosting** | File / artifact | Static frontend on a **CDN**; backend on a small managed host or serverless |
 | **Curation** | Edit data + rebuild | **Admin** UI to feature/hide/override roles (e.g. fix a misclassified spec) |
 
-### Sequence — HRMOS → live listings 🟠
+### Sequence: HRMOS → live listings 🟠
 
 ```mermaid
 sequenceDiagram
@@ -223,7 +233,7 @@ sequenceDiagram
     API-->>FE: JSON
 ```
 
-### Sequence — browse & sign-up 🟠
+### Sequence: browse & sign-up 🟠
 
 ```mermaid
 sequenceDiagram
@@ -250,7 +260,7 @@ sequenceDiagram
 `shared/logic.js` (`LW.*`) is **already pure and dependency-free**, and is already
 `require()`-d by the Node tests. The **same module powers the Sync Worker's
 normalization** (classify specialty, parse prefecture, parse salary, build the search
-index) — so the frontend and backend agree on classification by construction, and it
+index), so the frontend and backend agree on classification by construction, and it
 stays unit-tested in one place.
 
 ```mermaid
@@ -265,7 +275,7 @@ flowchart LR
 
 ## 3. Suggested tech choices 🟠
 
-These are sensible defaults, not requirements — chosen for low ops + good DX.
+These are sensible defaults, not requirements, chosen for low ops + good DX.
 
 | Layer | Suggestion | Why |
 | --- | --- | --- |
@@ -279,7 +289,7 @@ These are sensible defaults, not requirements — chosen for low ops + good DX.
 
 ## 4. Migration path (POC → production) 🟠
 
-1. **Extract the API contract** from today's data shape (`window.__HRMOS_DATA__`) — it
+1. **Extract the API contract** from today's data shape (`window.__HRMOS_DATA__`), it
    already defines `jobs`, `companies`, `jobs_ja`, `blurb`. Make that the `GET /jobs`
    response shape so the frontend change is minimal.
 2. **Stand up Postgres + the Sync Worker**, reusing `shared/logic.js` for normalization.
@@ -292,19 +302,27 @@ These are sensible defaults, not requirements — chosen for low ops + good DX.
 ## 5. Repository layout
 
 Frontend source today lives under `src/` (see the [README](../README.md) for the full
-map). The split spans two repos:
+map). The system spans multiple repositories, with this one vendored into the proxy:
 
 ```
-LongWave-Dev-POC/     ← this repo (public): the site — src/, shared/ (@longwave/logic),
-                        build.sh, longwave-dev.html, docs/
-LongWave-Dev-Admin/   ← private repo: the admin SPA (root) + backend/ (API · ATS worker ·
-                        import/export) + docs/ (openapi.yaml · BACKEND-ARCHITECTURE.md)
+longwave-jobs-poc/     ← this repo (public, a.k.a. LongWave-Dev-POC): the SPA source in
+                         src/, shared/ (@longwave/logic, the source of truth), build.sh,
+                         longwave-dev.html, docs/
+dev-platform-web/      ← the proxy. Serves the live site at tokyo-samurai-dev.jp (Render,
+                         auto-deploys main on commit). Vendors THIS repo as the
+                         upstream/poc submodule, owns /api, maps jobs to companies in its
+                         adapter, counts traffic first-party, and serves /admin.
+dev-platform-backend/  ← the data/API service behind the proxy: jobs, companies, partners,
+                         testimonials, articles, media, leads, applications, events; runs
+                         the ATS sync and pushes leads outbound to Manatal.
+Manatal (external)     ← third-party ATS/CRM SaaS, an outbound integration from the
+                         backend. Not a LongWave repo.
 ```
 
-> **Update:** the shared `LW` domain logic was lifted out of the frontend tree into
-> **[`shared/logic.js`](../shared/README.md)** (`@longwave/logic`), consumed here by the
-> frontend bundle and the test suite. The backend described in
-> **[§1b](#1b-backend-as-built-)** lives in **LongWave-Dev-Admin** (`backend/`) with a
-> vendored, byte-identical copy (`backend/src/shared/logic.cjs`) for normalization (the
-> "shared logic" arrow above). Publishing `@longwave/logic` as a real cross-repo package
-> is the remaining step to fully formalize the split.
+> **How a POC change ships:** commit here, then bump the `upstream/poc` submodule in
+> **dev-platform-web**; Render auto-deploys the proxy's `main` and the change is live at
+> tokyo-samurai-dev.jp. The shared `LW` domain logic lives in
+> **[`shared/logic.js`](../shared/README.md)** (`@longwave/logic`) as the single source of
+> truth; the proxy/backend carry a byte-identical vendored copy (auto-synced) for
+> normalization. Publishing `@longwave/logic` as a real cross-repo package is the remaining
+> step to fully formalize the split.
